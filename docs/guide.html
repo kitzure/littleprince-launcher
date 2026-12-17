@@ -1,162 +1,516 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-ui-lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fff9ec">
-  <meta name="description" content="How to install Little Prince Launcher, which games it supports (LP1–LP3, LPO, 星願思語 and Starwish Reunion), how its local servers work, and important limitations.">
-  <title>Setup & Support Guide — Little Prince Launcher</title>
+  <meta name="theme-color" content="#f7f5ee">
+  <meta name="description" content="Setup, local port architecture, macOS and Windows instructions, checksums, and troubleshooting for Little Prince Launcher.">
+  <title>Setup &amp; Architecture Guide — Little Prince Launcher</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/site.css">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("lp_site_lang");
+        var lang = saved || (/^zh/i.test(navigator.language || "") ? "zh" : "en");
+        document.documentElement.setAttribute("data-ui-lang", lang === "zh" ? "zh" : "en");
+      } catch (e) {}
+    })();
+  </script>
   <script src="assets/site.js" defer></script>
 </head>
-<body class="guide-page">
-  <a class="skip-link" href="#main">Skip to content</a>
+<body>
+  <a class="skip-link" href="#main">
+    <span data-en>Skip to content</span>
+    <span data-zh>跳至主要內容</span>
+  </a>
+
   <header class="site-header">
     <a class="brand" href="./" aria-label="Little Prince Launcher home">
-      <img class="brand-icon" src="assets/favicon.svg" alt="" width="30" height="29" aria-hidden="true">
-      <span>Little Prince <small>COMMUNITY LAUNCHER</small></span>
+      <img class="brand-icon" src="assets/favicon.svg" alt="" width="32" height="31">
+      <span class="brand-text">
+        <span class="brand-title" data-en>Little Prince Launcher</span>
+        <span class="brand-title" data-zh>星願小王子 啟動器</span>
+        <span class="brand-sub" data-en>Community Preservation · Windows &amp; macOS</span>
+        <span class="brand-sub" data-zh>非官方遊戲保存計劃 · Windows 及 macOS</span>
+      </span>
     </a>
-    <nav aria-label="Main navigation"><a href="./">Home</a><a href="guide.html" aria-current="page">Guide</a><a href="https://github.com/kitzure/littleprince-launcher" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a></nav>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="./">
+          <span data-en>Home</span><span data-zh>首頁</span>
+        </a>
+        <a href="guide.html" aria-current="page">
+          <span data-en>Setup Guide</span><span data-zh>安裝與支援指南</span>
+        </a>
+        <a href="https://github.com/kitzure/littleprince-launcher" target="_blank" rel="noopener noreferrer">
+          GitHub <span aria-hidden="true">↗</span>
+        </a>
+      </nav>
+      <button class="lang-toggle" type="button" data-lang-toggle>中文 / EN</button>
+    </div>
   </header>
 
   <main id="main" class="guide-main">
-    <div class="guide-warning" role="alert"><strong>THIS LAUNCHER IS FREE. DO NOT PAY FOR IT.</strong></div>
-    <div class="guide-intro">
-      <span class="eyebrow">WINDOWS v1.2 / SETUP & SUPPORT</span>
-      <h1>A small guide to<br>getting started.</h1>
-      <p>What to install, what you can play, and what happens behind the launcher window. No guesswork about official servers or unsupported platforms.</p>
-      <div class="guide-actions"><a class="small-button" href="launcher-guide.txt" download>Download this guide <span aria-hidden="true">↓</span></a><button class="small-button quiet" type="button" data-print>Print / save as PDF</button><a class="small-button quiet" href="./">Back to download <span aria-hidden="true">↗</span></a></div>
+    <div class="free-alert" role="alert">
+      <strong data-en>THIS LAUNCHER IS FREE. DO NOT PAY ANYONE FOR IT.</strong>
+      <strong data-zh>本啟動器永久免費開源，切勿向任何人付款購買。</strong>
+      <span data-en>Anyone selling an “official paid bundle” is unaffiliated with this project.</span>
+      <span data-zh>任何聲稱販售「付費版／代裝包」者均與本專案無關。</span>
+    </div>
+
+    <div class="guide-hero">
+      <span class="badge-pill">v1.2 · Windows · macOS · Android APK</span>
+      <h1>
+        <span data-en>Setup, Architecture &amp; Troubleshooting</span>
+        <span data-zh>安裝步驟、本機架構與疑難排解</span>
+      </h1>
+      <p>
+        <span data-en>How to run the launcher on Windows and macOS, what ports and proxies run locally on your machine, which titles and modes work, and how to verify your downloads.</span>
+        <span data-zh>詳列 Windows 與 macOS 安裝方式、本機伺服器連接埠與代理機制、六款遊戲相容性說明，以及檔案雜湊驗證。</span>
+      </p>
+      <div class="guide-actions">
+        <a class="btn-secondary" href="./">
+          <span data-en>← Back to downloads</span><span data-zh>← 返回下載首頁</span>
+        </a>
+        <a class="btn-secondary" href="launcher-guide.txt" download>
+          <span data-en>Plain-text guide (.txt) ↓</span><span data-zh>下載純文字版指南 (.txt) ↓</span>
+        </a>
+        <button class="btn-secondary" type="button" data-print>
+          <span data-en>Print / Save PDF</span><span data-zh>列印／儲存 PDF</span>
+        </button>
+      </div>
     </div>
 
     <div class="guide-layout">
-      <details class="contents" open data-contents>
-        <summary>ON THIS PAGE</summary>
-        <nav aria-label="Guide contents"><a href="#quick-start">01 / Quick start</a><a href="#supported-games">02 / Supported games</a><a href="#how-it-works">03 / How it works</a><a href="#local-tools">04 / Local tools</a><a href="#requirements">05 / Requirements</a><a href="#safety">06 / Your data & safety</a><a href="#limitations">07 / Limitations</a><a href="#troubleshooting">08 / Troubleshooting</a><a href="#downloads">09 / Download details</a><a href="#android">10 / Starwish Reunion (Android)</a></nav>
+      <details class="toc-box" open data-contents>
+        <summary>
+          <span data-en>Contents</span><span data-zh>本頁目錄</span>
+        </summary>
+        <nav aria-label="Guide sections">
+          <a href="#quick-start"><span data-en>Quick Start (Win &amp; Mac)</span><span data-zh>快速開始（Win 及 Mac）</span></a>
+          <a href="#supported-games"><span data-en>Supported Games</span><span data-zh>支援遊戲清單</span></a>
+          <a href="#how-it-works"><span data-en>Local Servers &amp; Ports</span><span data-zh>本機伺服器與連接埠</span></a>
+          <a href="#local-tools"><span data-en>Accounts, Saves &amp; Mods</span><span data-zh>本機帳戶、存檔與模組</span></a>
+          <a href="#requirements"><span data-en>System Requirements</span><span data-zh>系統需求</span></a>
+          <a href="#safety"><span data-en>Data &amp; Network Safety</span><span data-zh>資料備份與網路安全</span></a>
+          <a href="#limitations"><span data-en>Scope &amp; Limitations</span><span data-zh>支援範圍與限制</span></a>
+          <a href="#troubleshooting"><span data-en>Troubleshooting</span><span data-zh>常見問題排解</span></a>
+          <a href="#downloads"><span data-en>Downloads &amp; Checksums</span><span data-zh>下載連結與 SHA-256</span></a>
+          <a href="#android"><span data-en>Starwish Reunion (Android)</span><span data-zh>星夜重圓（Android 手機版）</span></a>
+        </nav>
       </details>
-      <article class="guide-article" aria-label="Launcher setup and support guide">
+
+      <article class="guide-article">
+        <!-- Quick Start -->
         <section id="quick-start">
-          <h2>01 / Quick start</h2>
-          <ol>
-            <li><strong>Download the Windows ZIP.</strong> Extract it into a new folder you can write to. Do not run the launcher inside the ZIP.</li>
-            <li><strong>Double-click <code>Little Prince Launcher.exe</code>.</strong> Accept the administrator prompt so the launcher can set up the local hosts redirect and its port-80 server. Python comes bundled in the ZIP; there is nothing else to install.</li>
-            <li><strong>Choose a game and press Play once.</strong> If the game or the publisher's Flash-capable browser is missing, the launcher downloads it, shows one progress bar, then opens the game. 星夜重圓 asks once for Google's Android SDK licence, then sets up its emulator and starts.</li>
-            <li><strong>Create a local account</strong> under <strong>Accounts</strong> at the bottom of the launcher window, then use that account in the game. Keep the launcher open while playing; close it normally when finished.</li>
-          </ol>
-          <p>Using an original CD installation instead? Back up its files first, then use the supplied patches in the launcher's <code>app\patches</code> folder. This is separate from downloading a game through the portal.</p>
+          <h2><span data-en>Quick Start</span><span data-zh>快速開始</span></h2>
+          <div class="platform-cols">
+            <div class="platform-panel">
+              <h3>Windows <span class="platform-tag">Win 10 / 11 x64</span></h3>
+              <ol>
+                <li data-en>Extract <code>littleprince-launcher-v1.2.zip</code> into a normal writable folder (do not run inside the ZIP preview).</li>
+                <li data-zh>將 <code>littleprince-launcher-v1.2.zip</code> 完整解壓縮至可寫入的資料夾（勿直接在壓縮檔內雙擊）。</li>
+                <li data-en>Run <code>Little Prince Launcher.exe</code> and accept the administrator prompt (required for port 80 and the temporary hosts redirect). Python is bundled.</li>
+                <li data-zh>執行 <code>Little Prince Launcher.exe</code> 並同意系統管理員權限提示（用於連接埠 80 與暫時性 hosts 轉向），內建 Python 無需另行安裝。</li>
+                <li data-en>Open <strong>Accounts</strong> in the bottom dock to create a local account, choose a game, and press <strong>Play</strong>. Keep the launcher open while playing.</li>
+                <li data-zh>點選底部<strong>帳戶設定</strong>建立本機帳號，選擇遊戲並按<strong>開始遊戲</strong>；遊玩期間請保持啟動器開啟。</li>
+              </ol>
+            </div>
+
+            <div class="platform-panel">
+              <h3>macOS <span class="platform-tag">Apple Silicon &amp; Intel</span></h3>
+              <ol>
+                <li data-en>Extract <code>littleprince-launcher-macos.zip</code> (keep <code>Little Prince Launcher.app</code> beside its <code>app/</code> folder).</li>
+                <li data-zh>解壓縮 <code>littleprince-launcher-macos.zip</code>（請保持 <code>Little Prince Launcher.app</code> 與 <code>app/</code> 資料夾位於同一層）。</li>
+                <li data-en>On first launch, right-click <code>Little Prince Launcher.app</code> and choose <strong>Open</strong> (or double-click <code>LittlePrinceLauncher.command</code>). <strong>No administrator password or <code>/etc/hosts</code> edits are needed.</strong></li>
+                <li data-zh>首次開啟請對 <code>Little Prince Launcher.app</code> 按右鍵選<strong>打開</strong>（或雙擊 <code>LittlePrinceLauncher.command</code>）。<strong>全程無需管理員密碼，亦不會修改 <code>/etc/hosts</code>。</strong></li>
+                <li data-en>Create a local account under <strong>Accounts</strong> and press <strong>Play</strong>. Chromium M87 downloads once automatically (~138 MB) and runs with bundled Pepper Flash 32.0.0.465 (via Rosetta 2 on Apple Silicon).</li>
+                <li data-zh>於<strong>帳戶設定</strong>建立帳號後按<strong>開始遊戲</strong>；首次遊玩會自動下載一次 Chromium M87（約 138 MB），搭配內建 Pepper Flash 執行（Apple Silicon 經 Rosetta 2 轉譯）。</li>
+              </ol>
+            </div>
+          </div>
+
+          <p data-en><strong>Patching an original physical CD copy?</strong> Back up your original CD installation first, then copy the matching files from <code>app/patches/</code> (<code>LP1</code>, <code>LP2</code>, or <code>LP3</code>). Games downloaded directly inside the launcher do not need separate CD patches.</p>
+          <p data-zh><strong>使用原版實體光碟安裝檔？</strong>請先備份光碟安裝目錄，再套用 <code>app/patches/</code> 內對應的修補檔（<code>LP1</code>、<code>LP2</code>、<code>LP3</code>）。若直接透過啟動器下載遊戲，則無需手動套用修補檔。</p>
         </section>
 
+        <!-- Supported Games -->
         <section id="supported-games">
-          <h2>02 / Supported games</h2>
-          <p>The launcher supports these six titles: the four classics, plus 星願思語 (LP4) and 星夜重圓 Starwish Reunion (LP5) since v1.1. “Supported” describes the local launcher/server integration, not a guarantee that every original mode or service is complete.</p>
-          <div class="support-game" id="lp1"><span class="game-code">LP1</span><div><h3>Little Prince</h3><p>Classic game access through the portal, local account/progress handling and per-title mod presets. Patches for the original CD version are also included.</p></div></div>
-          <div class="support-game" id="lp2"><span class="game-code">LP2</span><div><h3>Starwish Legend</h3><p>The same local portal and account/progress integration, with game-specific fields and CD-version patches.</p></div></div>
-          <div class="support-game" id="lp3"><span class="game-code">LP3</span><div><h3>Prince Adventure</h3><p>Local accounts/progress, title-specific presets such as card unlocks, and CD-version patches.</p></div></div>
-          <div class="support-game" id="lpo"><span class="game-code">LPO</span><div><h3>Little Prince Online</h3><p>A local replacement server, account management, worlds, saves, local friends/mail and leaderboards. Lobby/room handling is included; full multiplayer behavior is not guaranteed.</p></div></div>
-          <div class="support-game" id="lp4"><span class="game-code">LP4</span><div><h3>星願思語 · 星空聯盟</h3><p>New in v1.1. The publisher's web build, opened from its own portal card. Its textures, music, question banks and battle data are downloaded from the publisher the first time you play; login, saves, high scores, the shop and ranks run on the local server, and new players get the full licence (all difficulty levels). Plays in the publisher's Flash browser.</p></div></div>
-          <div class="support-game" id="lp5"><span class="game-code">LP5</span><div><h3>星夜重圓 Starwish Reunion</h3><p>New in v1.1. The publisher's Android app, run on this PC: pressing Play sets up a local Android emulator (Google's SDK, after you accept its licence), builds a patched APK from the publisher's own copy and serves the game's accounts, progress and level downloads locally. A Reunion mods page edits unlocked games, levels, ranks, gold, stones and stamina. For phones, see the <a href="#android">Android APK</a>.</p></div></div>
-          <div class="document-note"><p><strong>Not included:</strong> the newer Starwish Party app, LP4's classroom/teacher mode, official account synchronization, and macOS/Linux/mobile launcher builds. The website's modern artwork is a presentation choice, not support for the newer app.</p></div>
+          <h2><span data-en>Supported Games</span><span data-zh>支援遊戲清單</span></h2>
+          <p data-en>All five Flash titles run natively on both Windows and macOS. <em>Starwish Reunion</em> (LP5) runs in a local Android x86 emulator on Windows and Intel Macs, or directly on 32-bit-capable Android phones.</p>
+          <p data-zh>五款 Flash 時代作品均同時支援 Windows 與 macOS；《星夜重圓》（LP5）可於 Windows 及 Intel Mac 透過本機 Android 模擬器執行，或安裝修補版 APK 於支援 32 位元之 Android 手機遊玩。</p>
+
+          <div class="support-item" id="lp1">
+            <span class="support-code">LP1</span>
+            <div>
+              <h3>星願小王子 · Little Prince</h3>
+              <p data-en>Windows &amp; macOS (Flash). Unlocks locked minigames, persists local saves and high scores per account, includes star-element mod presets, and ships CD-edition patches.</p>
+              <p data-zh>支援 Windows 及 macOS（Flash）。解鎖全部學習小遊戲、按本機帳號獨立保存進度與分數，提供星之元素模組與光碟版修補檔。</p>
+            </div>
+          </div>
+
+          <div class="support-item" id="lp2">
+            <span class="support-code">LP2</span>
+            <div>
+              <h3>星願外傳 · Starwish Legend</h3>
+              <p data-en>Windows &amp; macOS (Flash). Local portal and AMF save integration, patched logout flow, game-specific mod fields, and CD-edition patches.</p>
+              <p data-zh>支援 Windows 及 macOS（Flash）。整合本機選單與 AMF 存檔服務、修正登出流程，提供專屬數值模組與光碟版修補檔。</p>
+            </div>
+          </div>
+
+          <div class="support-item" id="lp3">
+            <span class="support-code">LP3</span>
+            <div>
+              <h3>星願歷奇 · Prince Adventure</h3>
+              <p data-en>Windows &amp; macOS (Flash). Full local progress storage, card-unlock presets in the Mods sheet, and CD-edition patches.</p>
+              <p data-zh>支援 Windows 及 macOS（Flash）。完整本機存檔、內建卡片全解鎖模組預設及光碟版修補檔。</p>
+            </div>
+          </div>
+
+          <div class="support-item" id="lpo">
+            <span class="support-code">LPO</span>
+            <div>
+              <h3>星願小王子 Online · Little Prince Online</h3>
+              <p data-en>Windows &amp; macOS (Flash). Local MMO gateway handling accounts, worlds, wardrobe &amp; rendered avatars, mail, friends, rankings, editable castle notice board, and a port <code>8443</code> LAN multiplayer relay for supported maze rooms.</p>
+              <p data-zh>支援 Windows 及 macOS（Flash）。本機重現線上世界閘道：帳號管理、紙娃娃衣櫥與頭像繪製、好友信件、排行榜、可編輯城堡佈告欄，以及 <code>:8443</code> 區網多人迷宮對戰中繼。</p>
+            </div>
+          </div>
+
+          <div class="support-item" id="lp4">
+            <span class="support-code">LP4</span>
+            <div>
+              <h3>星願思語 · 星空聯盟</h3>
+              <p data-en>Windows &amp; macOS (Stage3D Flash). Streams assets once from the publisher on first run, rewrites the SWF constant pool in memory to talk to your local server, unlocks all 7 difficulty tiers (<code>HAVE_SERIAL_PERSON</code>), and serves saves, allies, shop, and leaderboards locally.</p>
+              <p data-zh>支援 Windows 及 macOS（Stage3D Flash）。首次執行自動下載美術與題庫，於記憶體內動態重寫 SWF 連線位址指向本機伺服器，預設開放完整 7 級難度（<code>HAVE_SERIAL_PERSON</code>），本機處理存檔、夥伴、商店與排行榜。</p>
+            </div>
+          </div>
+
+          <div class="support-item" id="lp5">
+            <span class="support-code">LP5</span>
+            <div>
+              <h3>星夜重圓 · Starwish Reunion</h3>
+              <p data-en>Windows &amp; Intel macOS (Android 9 x86 emulator) + <a href="#android">Android 10+ phone APK</a>. After you accept Google's SDK licence, the launcher downloads Android SDK tools, patches <code>Assembly-CSharp.dll</code> to talk to <code>10.0.2.2:8080</code>, signs the APK locally in pure Python (no JDK required), and boots the emulator. Includes a Reunion Mods editor for levels, ranks, gold, stones, and stamina. <em>Note: Apple Silicon Macs have a 64-bit-only Android Emulator that cannot execute this 2016 32-bit Unity APK.</em></p>
+              <p data-zh>支援 Windows 及 Intel macOS（Android 9 x86 模擬器）與 <a href="#android">Android 10+ 手機修補版 APK</a>。同意 Google SDK 授權後，啟動器自動下載模擬器組件、以純 Python 重寫並簽署指向本機 <code>10.0.2.2:8080</code> 的 APK（無需安裝 Java），並附專屬關卡／金幣／星石／體力模組面板。<em>註：Apple Silicon Mac 的 Android 模擬器僅支援 64 位元，無法執行此 2016 年 32 位元 Unity APK。</em></p>
+            </div>
+          </div>
+
+          <div class="callout">
+            <p data-en><strong>Not included:</strong> the newer <em>Starwish Party</em> mobile app, LP4's school/teacher classroom backend, official publisher cloud account sync, or Linux/iOS launcher builds.</p>
+            <p data-zh><strong>不包含項目：</strong>官方後期推出的《Starwish Party》手機應用程式、LP4 學校教師後台模式、官方雲端帳號同步，以及 Linux／iOS 版啟動器。</p>
+          </div>
         </section>
 
+        <!-- How It Works & Ports -->
         <section id="how-it-works">
-          <h2>03 / How it works</h2>
-          <div class="flow" aria-label="The game connects to local services, which save records on your computer"><strong>Classic game</strong><span aria-hidden="true">→</span><strong>Local game services</strong><span aria-hidden="true">→</span><strong>Your local records</strong></div>
-          <p>The old games expect the publisher's server addresses. The launcher temporarily redirects the relevant hostnames to your computer and starts local services that answer the games' AMF requests.</p>
-          <ul>
-            <li><strong>Port 80:</strong> the local CD-game service and hosts redirect.</li>
-            <li><strong>Port 8080:</strong> the game portal, account website and online-game gateway.</li>
-            <li><strong>Port 8443:</strong> the local multiplayer relay, when enabled.</li>
-          </ul>
-          <p>Local services handle the implemented login, progress, mail, friends and ranking requests. Supplied patches adapt the classic clients' license checks and selected client behavior for this local setup.</p>
-          <p>Normal launch settings answer unknown services locally instead of forwarding them to the publisher. Missing game/browser downloads still use the internet. This is <strong>not</strong> the publisher's official live service.</p>
-          <p>On a normal shutdown, the launcher stops its services and removes the hosts entries it added. If it was force-closed, use <strong>Revert hosts</strong> in its server menu.</p>
+          <h2><span data-en>Local Servers &amp; Port Architecture</span><span data-zh>本機伺服器與連接埠架構</span></h2>
+          <p data-en>Classic Starwish SWFs compile hardcoded publisher URLs (<code>www.little-prince.com.hk</code>, <code>www1.little-prince.com.hk</code>, <code>horoscope.little-prince.com.hk</code>). Windows and macOS route those domains back to your machine differently so macOS never requires root access:</p>
+          <p data-zh>舊版 Flash 遊戲內部寫死了官方網域（<code>www.little-prince.com.hk</code>、<code>www1.little-prince.com.hk</code>、<code>horoscope.little-prince.com.hk</code>）。啟動器在 Windows 與 macOS 採用最適合該系統的本機導向設計：</p>
+
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th><span data-en>Service</span><span data-zh>本機服務</span></th>
+                  <th>Windows</th>
+                  <th>macOS</th>
+                  <th><span data-en>Role</span><span data-zh>用途說明</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Launcher UI</strong></td>
+                  <td><code>127.0.0.1:&lt;ephemeral&gt;</code></td>
+                  <td><code>127.0.0.1:&lt;ephemeral&gt;</code></td>
+                  <td>
+                    <span data-en>Serves the native Tauri window UI (<code>launcher_web.py</code>).</span>
+                    <span data-zh>提供原生啟動器視窗介面（<code>launcher_web.py</code>）。</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Domain Routing</strong></td>
+                  <td><code>hosts</code> + Port <code>80</code></td>
+                  <td>HTTP Proxy <code>127.0.0.1:8900</code></td>
+                  <td>
+                    <span data-en>Windows marks &amp; reverts <code>System32\...\hosts</code>; macOS passes <code>--proxy-server</code> to Chromium M87 (no sudo, no hosts edits).</span>
+                    <span data-zh>Windows 於執行期間暫時寫入並自動還原 hosts；macOS 透過 Chromium <code>--proxy-server</code> 轉發（免權限、不改 hosts）。</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>CD Activation Server</strong></td>
+                  <td><code>0.0.0.0:80</code></td>
+                  <td><code>0.0.0.0:8081</code></td>
+                  <td>
+                    <span data-en>Answers <code>checkVersion</code> (<code>0.0,,</code>), <code>checkActivation</code> (<code>e000</code>), and <code>validate.php</code>.</span>
+                    <span data-zh>回應 LP1–LP3 版本檢查與啟動驗證（避免官方伺服器回傳 <code>e091</code>）。</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Online / Portal / Mods</strong></td>
+                  <td><code>0.0.0.0:8080</code></td>
+                  <td><code>0.0.0.0:8080</code></td>
+                  <td>
+                    <span data-en>Serves game files, <code>/web</code> accounts &amp; wardrobe, <code>/mods</code> editor, and LPO / LP4 / LP5 APIs.</span>
+                    <span data-zh>提供遊戲檔案、<code>/web</code> 帳戶與衣櫥、<code>/mods</code> 模組面板，以及 LPO／LP4／LP5 服務。</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Multiplayer Relay</strong></td>
+                  <td><code>0.0.0.0:8443</code></td>
+                  <td><code>0.0.0.0:8443</code></td>
+                  <td>
+                    <span data-en>XMLSocket / WebSocket relay (<code>lpo/mp_relay.py</code>) for LPO LAN minigame battles.</span>
+                    <span data-zh>LPO 區域網路多人小遊戲對戰中繼伺服器（<code>lpo/mp_relay.py</code>）。</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </section>
 
+        <!-- Local Tools -->
         <section id="local-tools">
-          <h2>04 / Local tools</h2>
+          <h2><span data-en>Accounts, Saves &amp; Reversible Mods</span><span data-zh>本機帳戶、存檔與可還原模組</span></h2>
           <ul>
-            <li><strong>Accounts:</strong> create and manage local players, profiles and available worlds, inside the launcher window.</li>
-            <li><strong>Saves and rankings:</strong> record the supported progress/score fields, with scores separated by title.</li>
-            <li><strong>Friends, mail and notice board:</strong> use local accounts and edit the castle's notice board.</li>
-            <li><strong>Mods:</strong> also inside the launcher window. Choose the game first, then apply its supported presets or fields. Changes normally appear at the next game login.</li>
-            <li><strong>Status and logs:</strong> inspect running services and request messages in the launcher.</li>
+            <li data-en><strong>Accounts &amp; Wardrobe (<code>/web</code>):</strong> Create multiple local accounts right inside the launcher window, customize LPO character outfits with live Pillow portrait rendering, and edit the castle hall billboard notices.</li>
+            <li data-zh><strong>帳戶與紙娃娃衣櫥（<code>/web</code>）：</strong>直接於啟動器視窗內建立多個本機帳號、更換 LPO 角色服裝並即時預覽頭像，亦可自訂城堡大廳佈告欄圖片與公告。</li>
+            <li data-en><strong>Reversible Mods (<code>/mods</code>):</strong> Apply presets or edit fields for LP1–LP3, LPO, LP4, and Starwish Reunion. Original player values are snapshotted before modification so you can restore clean progress anytime. Log out and re-enter the game for changes to load.</li>
+            <li data-zh><strong>可還原模組（<code>/mods</code>）：</strong>支援 LP1–LP3、LPO、LP4 與《星夜重圓》數值預設與欄位編輯；修改前會自動備份原始數值，隨時可一鍵還原。套用後請重新登入遊戲以載入新數值。</li>
+            <li data-en><strong>Download Mirrors:</strong> Choose between Automatic (Catbox / Pixeldrain + publisher fallback), mirror-only, or your own self-hosted HTTPS archive URLs under <strong>Settings</strong>. Google Drive links are blocked by policy.</li>
+            <li data-zh><strong>下載來源設定：</strong>可於<strong>設定</strong>選擇自動（Catbox／Pixeldrain 鏡像與官方來源）、僅用鏡像，或填入自架 HTTPS 檔案網址（基於安全政策不支援 Google Drive 連結）。</li>
           </ul>
-          <p>These are features of your local installation. They do not import a school's or the publisher's existing account history.</p>
         </section>
 
+        <!-- System Requirements -->
         <section id="requirements">
-          <h2>05 / Requirements</h2>
-          <dl class="requirement-list">
-            <div><dt>Computer</dt><dd>A Windows desktop or laptop. Use a current Windows installation; compatibility with old Windows releases or ARM/emulation is not guaranteed.</dd></div>
-            <div><dt>Python</dt><dd>Bundled. The ZIP carries its own Python runtime in <code>app\runtime</code>; an installed Python is not needed.</dd></div>
-            <div><dt>Window</dt><dd>Microsoft Edge WebView2 Runtime, which Windows 11 and current Windows 10 already include.</dd></div>
-            <div><dt>Permissions</dt><dd>Administrator rights for the hosts redirect and port-80 service. Free local ports are needed for the services above.</dd></div>
-            <div><dt>Starwish Reunion</dt><dd>Hardware virtualization (Windows Hypervisor Platform) for the Android emulator, and about 5 GB for the emulator, its Android 9 system image, the emulated phone and the game.</dd></div>
-            <div><dt>Downloads</dt><dd>Internet access for missing browser/game files. The launcher ZIP is not the full game collection; individual client downloads may be hundreds of megabytes.</dd></div>
-            <div><dt>Storage</dt><dd>A writable folder with space for the launcher, downloaded clients and saves. Keep backups before replacing a game or launcher folder.</dd></div>
-            <div><dt>Game ownership</dt><dd>Use only copies you legally own. No official serial key, subscription or publisher account is supplied.</dd></div>
-          </dl>
+          <h2><span data-en>System Requirements</span><span data-zh>系統需求</span></h2>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th><span data-en>Component</span><span data-zh>項目</span></th>
+                  <th>Windows</th>
+                  <th>macOS</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>OS</strong></td>
+                  <td>Windows 10 / 11 (64-bit)</td>
+                  <td>macOS 10.15 Catalina or newer (Apple Silicon M1–M4 or Intel)</td>
+                </tr>
+                <tr>
+                  <td><strong>Python &amp; Pillow</strong></td>
+                  <td><span data-en>Bundled in <code>app\runtime\python</code></span><span data-zh>已內建於 <code>app\runtime\python</code></span></td>
+                  <td><span data-en>Bundled in <code>app/runtime/python</code> (or system Python 3.8+)</span><span data-zh>已內建於 <code>app/runtime/python</code>（原始碼模式可用系統 Python 3.8+）</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Window Runtime</strong></td>
+                  <td>Microsoft Edge WebView2 (built into Win 10/11)</td>
+                  <td>macOS native <code>WKWebView</code> (built into macOS)</td>
+                </tr>
+                <tr>
+                  <td><strong>Flash Runtime</strong></td>
+                  <td><span data-en>Publisher Electron 4 browser (~67 MB, auto-fetched)</span><span data-zh>官方 Electron 4 瀏覽器（約 67 MB，自動下載）</span></td>
+                  <td><span data-en>Chromium M87 (~138 MB, auto-fetched) + bundled Pepper Flash 32.0.0.465; requires Rosetta 2 on Apple Silicon</span><span data-zh>Chromium M87（約 138 MB，自動下載）+ 內建 Pepper Flash；Apple Silicon 需 Rosetta 2</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Privileges</strong></td>
+                  <td><span data-en>Administrator (for port 80 &amp; hosts redirect)</span><span data-zh>需要系統管理員權限（連接埠 80 與 hosts）</span></td>
+                  <td><span data-en>Standard user — no sudo or admin password required</span><span data-zh>一般使用者權限 — 完全不需 sudo 或管理員密碼</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Disk Space</strong></td>
+                  <td colspan="2">
+                    <span data-en>~1.5 GB for Flash games &amp; browser; ~5 GB additional if setting up the Android 9 x86 emulator for Starwish Reunion (Windows / Intel Mac).</span>
+                    <span data-zh>Flash 遊戲與瀏覽器約需 1.5 GB；若於 Windows 或 Intel Mac 啟用《星夜重圓》Android 模擬器另需約 5 GB。</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </section>
 
+        <!-- Data & Safety -->
         <section id="safety">
-          <h2>06 / Your data & safety</h2>
-          <p>Accounts, supported saves and other local records are written into your installation folder. Back that folder up before updating or reinstalling, and never upload your personal account files with a bug report.</p>
-          <p>Use a <strong>separate local password</strong>, not your email, school or another service's password. The legacy game has short password-field limits; follow the Accounts site's validation.</p>
-          <p>The services can listen on network interfaces, not only localhost. Keep Windows Firewall enabled. <strong>Do not expose these ports to the public internet</strong> or forward them on your router; this is not a hardened public hosting service.</p>
-          <p>Installer sources use Catbox, Pixeldrain or custom HTTP(S) self-hosted URLs. Google Drive installer links and redirects are disabled.</p>
+          <h2><span data-en>Your Data &amp; Network Safety</span><span data-zh>資料備份與網路安全</span></h2>
+          <ul>
+            <li data-en><strong>Back up before updating:</strong> Accounts, saves, and notices live in <code>app/lpo/accounts.json</code>, <code>app/lpo/reunion_players.json</code>, and <code>app/lpo/notices.json</code>. Copy those files before replacing your launcher folder, and never attach them to public issue reports.</li>
+            <li data-zh><strong>更新前請先備份：</strong>所有帳號、進度與佈告欄資料均存於 <code>app/lpo/accounts.json</code>、<code>reunion_players.json</code> 及 <code>notices.json</code>。更新啟動器前請先備份，回報問題時切勿上傳個人帳號檔。</li>
+            <li data-en><strong>Use a separate local password:</strong> Legacy Flash login boxes enforce short character limits. Never reuse a real email, school, or banking password.</li>
+            <li data-zh><strong>請使用獨立的本機密碼：</strong>舊版 Flash 登入欄位有字數限制，請勿使用真實信箱、學校或重要網站的密碼。</li>
+            <li data-en><strong>Keep ports on your local network only:</strong> Keep your OS firewall enabled and never port-forward <code>80</code>, <code>8080</code>, <code>8081</code>, or <code>8443</code> on your router to the public internet.</li>
+            <li data-zh><strong>切勿對外開放連接埠：</strong>請保持系統防火牆開啟，切勿在路由器將 <code>80</code>、<code>8080</code>、<code>8081</code> 或 <code>8443</code> 轉發至公網。</li>
+          </ul>
         </section>
 
+        <!-- Scope & Limitations -->
         <section id="limitations">
-          <h2>07 / Limitations</h2>
+          <h2><span data-en>Scope &amp; Limitations</span><span data-zh>支援範圍與限制</span></h2>
           <ul>
-            <li><strong>Windows launcher only.</strong> This website is mobile-readable; the games/launcher are not Android, iOS, macOS or Linux applications.</li>
-            <li><strong>Legacy Flash software.</strong> Use the offered game browser for compatibility. Ruffle is available for browser playback, but rendering and some modes may differ.</li>
-            <li><strong>Partial server recreation.</strong> Some original game functions, asset requests and multiplayer modes may not work exactly as they did on the official server.</li>
-            <li><strong>No official online service.</strong> Public matchmaking, school accounts, official subscriptions and cloud account synchronization are not provided.</li>
-            <li><strong>No universal offline promise.</strong> Missing assets need downloading; offline behavior depends on the installed files and game mode.</li>
+            <li data-en><strong>Partial server recreation:</strong> Core login, saves, rankings, shop, wardrobe, and LAN maze rooms are implemented from protocol captures, but rare server events or classroom features may differ from the original 2006–2016 live servers.</li>
+            <li data-zh><strong>伺服器功能重現範圍：</strong>核心登入、存檔、排行榜、商店、衣櫥與區網迷宮對戰均已完成重現，惟少數早期官方活動或學校專網功能可能與當年線上版有所差異。</li>
+            <li data-en><strong>32-bit Android binary constraint (LP5):</strong> <em>Starwish Reunion</em> (2016, Unity 5.3) ships only 32-bit <code>armeabi-v7a</code> and <code>x86</code> native libraries. It runs on Windows and Intel Macs (x86 emulator) and 32-bit-compatible Android phones, but cannot run in Apple Silicon's 64-bit-only Android Emulator or on 64-bit-only phones (such as Pixel 7 and newer).</li>
+            <li data-zh><strong>《星夜重圓》32 位元架構限制（LP5）：</strong>此 2016 年 Unity 5.3 遊戲僅含 32 位元（<code>armeabi-v7a</code> 與 <code>x86</code>）原生函式庫，可於 Windows、Intel Mac 模擬器及支援 32 位元之 Android 手機執行，但無法於 Apple Silicon 純 64 位元模擬器或 Pixel 7 等純 64 位元手機執行。</li>
+            <li data-en><strong>Legal ownership:</strong> Use this launcher only with game copies you are legally entitled to use. All original games, trademarks, music, and artwork belong to Starwish Little Prince Ltd., Starwish Fair, and their respective creators.</li>
+            <li data-zh><strong>版權與合法使用：</strong>請僅於您合法擁有使用權之遊戲副本上使用本工具。所有原版遊戲程式碼、音樂、美術與商標均歸原權利人所有。</li>
           </ul>
-          <p>This is an unofficial educational/preservation project. Original games, music, artwork and characters belong to Starwish Little Prince Ltd. / Starwish Fair and their respective developers. Do not sell this package or use it to obtain games you do not own.</p>
         </section>
 
+        <!-- Troubleshooting -->
         <section id="troubleshooting">
-          <h2>08 / Troubleshooting</h2>
-          <details class="faq"><summary>Windows says it protected your PC</summary><p>The launcher is not code-signed, so SmartScreen may warn about it. Check the ZIP's checksum below, then choose <strong>More info → Run anyway</strong>.</p></details>
-          <details class="faq"><summary>The launcher window does not open</summary><p>Unzip the whole folder: the exe needs <code>WebView2Loader.dll</code> and the <code>app</code> folder beside it. On older Windows 10, install Microsoft's Edge WebView2 Runtime. Startup problems are written to <code>%TEMP%\littleprince-launcher.log</code>.</p></details>
-          <details class="faq"><summary>The administrator prompt is cancelled</summary><p>Reopen <code>Little Prince Launcher.exe</code> and accept the prompt if you want the full hosts/CD setup. Without elevation, port 80 and the hosts redirect may not work.</p></details>
-          <details class="faq"><summary>A server port is already in use</summary><p>Close a second launcher instance or another application using the same port. Check the log for the exact port. From a source checkout with Python 3 and Tkinter, advanced testing can use <code>python Start_Server_GUI.pyw --no-hosts --port 18080</code>, but that does not enable the CD games' normal hostname redirect.</p></details>
-          <details class="faq"><summary>The game opens the official website instead</summary><p>Keep the launcher running and check that its hosts redirect is active. Use the offered game browser. A browser's DNS-over-HTTPS setting may bypass the local redirect; disable it for this setup if necessary.</p></details>
-          <details class="faq"><summary>The game download fails</summary><p>Check your connection, free disk space and the launcher log. Try a permitted mirror or a trusted self-hosted pack URL through download settings. Changing the launcher download mirror does not replace a broken individual game pack.</p></details>
-          <details class="faq"><summary>Game domains still point to localhost after closing</summary><p>Reopen the launcher and use <strong>Revert hosts</strong> in its server menu (bottom right). A crash, forced termination or power loss can prevent normal cleanup. Back up the hosts file before making any manual changes.</p></details>
-          <details class="faq"><summary>A mod value does not appear in the game</summary><p>Confirm the selected title and account, then log out and re-enter that game. Mod changes are returned by the local server on login, not necessarily applied to a running session.</p></details>
-          <p>For unresolved problems, describe the game, the steps and the relevant log excerpt in <a href="https://github.com/kitzure/littleprince-launcher/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a>. Remove account details, passwords and personal file paths first.</p>
+          <h2><span data-en>Troubleshooting</span><span data-zh>常見問題排解</span></h2>
+
+          <details class="faq">
+            <summary>
+              <span data-en>macOS says “Little Prince Launcher.app cannot be opened / unidentified developer”</span>
+              <span data-zh>macOS 提示「無法打開 Little Prince Launcher.app」或「未識別的開發者」</span>
+            </summary>
+            <div class="faq-body">
+              <p data-en>Community builds are ad-hoc signed rather than Apple Developer ID notarized. Right-click (or Control-click) <code>Little Prince Launcher.app</code> in Finder and choose <strong>Open</strong>, or clear quarantine in Terminal: <code>xattr -dr com.apple.quarantine "Little Prince Launcher.app"</code>.</p>
+              <p data-zh>社群開源版本採用本機簽署（未付費購買 Apple 公證憑證）。請在 Finder 對 <code>Little Prince Launcher.app</code> 按右鍵（或按住 Control 點擊）並選擇<strong>打開</strong>，或於終端機執行：<code>xattr -dr com.apple.quarantine "Little Prince Launcher.app"</code>。</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>
+              <span data-en>macOS Apple Silicon asks for Rosetta 2 when starting a Flash game</span>
+              <span data-zh>Apple Silicon Mac 啟動 Flash 遊戲時提示需要 Rosetta 2</span>
+            </summary>
+            <div class="faq-body">
+              <p data-en>Chromium M87 (the last Chromium release with PPAPI Flash support) and Adobe Pepper Flash 32.0.0.465 are Intel (<code>x86_64</code>) binaries. The launcher installs Rosetta 2 automatically if missing, or you can install it once in Terminal: <code>softwareupdate --install-rosetta --agree-to-license</code>.</p>
+              <p data-zh>支援 Pepper Flash 的最後一版 Chromium M87 與 Flash 插件均為 Intel（<code>x86_64</code>）架構。啟動器會自動協助安裝 Rosetta 2，您亦可於終端機執行一次：<code>softwareupdate --install-rosetta --agree-to-license</code>。</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>
+              <span data-en>Windows SmartScreen says “Windows protected your PC”</span>
+              <span data-zh>Windows SmartScreen 顯示「Windows 已保護您的電腦」</span>
+            </summary>
+            <div class="faq-body">
+              <p data-en>Verify your ZIP against the SHA-256 checksum below, then click <strong>More info → Run anyway</strong>. Make sure you extracted the entire folder so <code>WebView2Loader.dll</code> and <code>app\</code> sit beside <code>Little Prince Launcher.exe</code>.</p>
+              <p data-zh>請先核對下方 SHA-256 雜湊值確認檔案無誤，接著點選<strong>其他資訊 → 仍要執行</strong>。請務必完整解壓縮整個資料夾，確保 <code>WebView2Loader.dll</code> 與 <code>app\</code> 位於執行檔旁。</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>
+              <span data-en>Game domains still point to 127.0.0.1 on Windows after a crash or power cut</span>
+              <span data-zh>Windows 強制關機或當機後，遊戲網域仍指向本機</span>
+            </summary>
+            <div class="faq-body">
+              <p data-en>Reopen <code>Little Prince Launcher.exe</code> as administrator, click the <strong>Local server</strong> status pill in the bottom right, and press <strong>Revert hosts</strong>. (macOS never modifies <code>/etc/hosts</code>, so nothing ever needs reverting there.)</p>
+              <p data-zh>請以系統管理員身分重新開啟啟動器，點選右下角<strong>本機伺服器</strong>狀態按鈕並按<strong>還原 hosts</strong> 即可。（macOS 版從不修改 <code>/etc/hosts</code>，因此無此問題。）</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>
+              <span data-en>Login fails or opens the real publisher site instead</span>
+              <span data-zh>遊戲登入失敗或連線到官方真實網站</span>
+            </summary>
+            <div class="faq-body">
+              <p data-en>Always launch games using the <strong>Play</strong> button inside the launcher so they open in the launcher's configured Flash browser (which carries the local proxy on macOS, or honours the active hosts redirect on Windows). Pasting a URL into your normal browser will bypass the macOS Flash proxy or fail if DNS-over-HTTPS is enabled.</p>
+              <p data-zh>請務必透過啟動器內的<strong>開始遊戲</strong>按鈕啟動，使遊戲於啟動器配置的專屬 Flash 瀏覽器中執行（macOS 依賴該瀏覽器的本機代理，Windows 則需確保 hosts 轉向已啟用且未受 DNS-over-HTTPS 繞過）。</p>
+            </div>
+          </details>
+
+          <p data-en>Still stuck? Open an issue on <a href="https://github.com/kitzure/littleprince-launcher/issues" target="_blank" rel="noopener noreferrer">GitHub Issues ↗</a> with your OS, game code, and relevant lines from <code>logs/launcher.log</code> (strip personal paths and account details first).</p>
+          <p data-zh>若問題仍未解決，請附上作業系統、遊戲代號與 <code>logs/launcher.log</code> 相關紀錄（請先移除個人路徑與帳號資訊），至 <a href="https://github.com/kitzure/littleprince-launcher/issues" target="_blank" rel="noopener noreferrer">GitHub Issues ↗</a> 回報。</p>
         </section>
 
+        <!-- Downloads & Checksums -->
         <section id="downloads">
-          <h2>09 / Download details</h2>
-          <p><strong>Windows v1.2:</strong> <code>littleprince-launcher-v1.2.zip</code> · 34.2 MB (Python included), attached to the GitHub release. Earlier versions stay on the releases page.</p>
-          <div class="link-row"><a data-download href="https://github.com/kitzure/littleprince-launcher/releases/download/v1.2/littleprince-launcher-v1.2.zip">Download Windows ZIP ↓</a><a href="https://github.com/kitzure/littleprince-launcher/releases/tag/v1.2">Release notes ↗</a><a href="https://github.com/kitzure/littleprince-launcher/releases">All releases ↗</a></div>
-          <div class="checksum"><small>SHA-256 · WINDOWS v1.2</small><code id="sha256">8bbce81be3581253b5543f4da0f0edff91bfc842b10c7634278668ecc139b216</code><button type="button" data-copy-checksum aria-live="polite">Copy checksum</button></div>
-          <p>Optional integrity check in PowerShell: <code>Get-FileHash .\littleprince-launcher-v1.2.zip -Algorithm SHA256</code>. Compare the result with the value above. See also the <a href="checksums.txt" download>checksum text file</a>.</p>
-          <p>Website source and the launcher files are in the <a href="https://github.com/kitzure/littleprince-launcher" target="_blank" rel="noopener noreferrer">GitHub repository</a>. This guide covers the Windows v1.2 download linked here.</p>
+          <h2><span data-en>Downloads &amp; SHA-256 Checksums</span><span data-zh>下載連結與 SHA-256 雜湊驗證</span></h2>
+
+          <div class="release-box">
+            <div class="release-box-head">
+              <strong>Windows v1.2 · <code>littleprince-launcher-v1.2.zip</code> (34.2 MB)</strong>
+              <a data-dl-url="windows" href="https://github.com/kitzure/littleprince-launcher/releases/download/v1.2/littleprince-launcher-v1.2.zip">
+                <span data-en>Download Windows ZIP ↓</span><span data-zh>下載 Windows ZIP ↓</span>
+              </a>
+            </div>
+            <p data-en>Verify in PowerShell: <code>Get-FileHash .\littleprince-launcher-v1.2.zip -Algorithm SHA256</code></p>
+            <p data-zh>於 PowerShell 驗證：<code>Get-FileHash .\littleprince-launcher-v1.2.zip -Algorithm SHA256</code></p>
+            <div class="checksum-row">
+              <code id="guide-sha-win" data-dl-sha="windows">8bbce81be3581253b5543f4da0f0edff91bfc842b10c7634278668ecc139b216</code>
+              <button class="sha-copy" type="button" data-copy-target="guide-sha-win">
+                <span data-en>Copy</span><span data-zh>複製</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="release-box">
+            <div class="release-box-head">
+              <strong>macOS v1.2 · <code>littleprince-launcher-macos.zip</code> (60.1 MB)</strong>
+              <a data-dl-url="macos" href="https://github.com/kitzure/littleprince-launcher/releases/download/v1.2/littleprince-launcher-macos.zip">
+                <span data-en>Download macOS ZIP ↓</span><span data-zh>下載 macOS ZIP ↓</span>
+              </a>
+            </div>
+            <p data-en>Verify in Terminal: <code>shasum -a 256 littleprince-launcher-macos.zip</code> — or build from source on any Mac with Rust &amp; Python 3: <code>python3 tools/build_launcher.py</code>.</p>
+            <p data-zh>於終端機驗證：<code>shasum -a 256 littleprince-launcher-macos.zip</code> — 亦可在安裝 Rust 與 Python 3 的 Mac 上從原始碼打包：<code>python3 tools/build_launcher.py</code>。</p>
+            <div class="checksum-row">
+              <code id="guide-sha-mac" data-dl-sha="macos">83f0e03474b0f3b120ca0a1a3a3a96c7779dabb1a4f3cd4f6a2643965c352a4a</code>
+              <button class="sha-copy" type="button" data-copy-target="guide-sha-mac">
+                <span data-en>Copy</span><span data-zh>複製</span>
+              </button>
+            </div>
+          </div>
+
+          <p>
+            <a href="checksums.txt" download><span data-en>Download checksums.txt ↓</span><span data-zh>下載 checksums.txt ↓</span></a> ·
+            <a href="https://github.com/kitzure/littleprince-launcher/releases" target="_blank" rel="noopener noreferrer"><span data-en>All GitHub Releases ↗</span><span data-zh>查看所有 GitHub Releases ↗</span></a>
+          </p>
         </section>
 
+        <!-- Android APK -->
         <section id="android">
-          <h2>10 / Starwish Reunion (Android)</h2>
-          <p><strong>星夜重圓 Starwish Reunion v1.13.0</strong>, the publisher's Android app, repackaged so it installs and runs on newer phones. It still uses the publisher's own server: sign in with your existing Starwish account (or tap Start as before). The game code is unchanged.</p>
-          <p>What was changed, and nothing else:</p>
+          <h2><span data-en>Starwish Reunion for Android Phones</span><span data-zh>《星夜重圓》Android 手機修補版 APK</span></h2>
+          <p data-en><strong>星夜重圓 Starwish Reunion v1.13.0</strong> repackaged so it installs cleanly on modern Android 10–15 phones while still connecting to the publisher's live Reunion server (<code>reunion.little-prince.com.hk</code>). Gameplay code is untouched; only three compatibility fixes are applied:</p>
+          <p data-zh><strong>《星夜重圓》v1.13.0</strong> 手機修補版，解決新版 Android 10–15 無法安裝與登入衝突問題，仍連線至官方伺服器（<code>reunion.little-prince.com.hk</code>）。遊戲邏輯未作任何修改，僅包含以下三項相容性修正：</p>
           <ul>
-            <li>The separate OBB data file is built into the APK, so there is one file to install (Android 11+ no longer lets you copy files into <code>Android/obb</code>).</li>
-            <li>Target SDK raised from 23 to 24, which Android 15 requires before it will install an app.</li>
-            <li>The phone-state permission is removed. On Android 10+ it no longer reaches the phone ID, and the old app then gave every phone the same device ID, which signed different players into one account. Your device ID now comes from your own phone.</li>
+            <li data-en><strong>Single-file OBB bundle:</strong> Embeds the separate OBB data archive directly inside the APK (since Android 11+ restricts manual writes to <code>Android/obb</code>).</li>
+            <li data-zh><strong>整合 OBB 資料包：</strong>將原本分離的 OBB 檔案直接封裝進 APK，解決 Android 11+ 禁止手動複製至 <code>Android/obb</code> 的問題。</li>
+            <li data-en><strong>Target SDK 24:</strong> Raised from SDK 23 to 24 so Android 15 allows installation.</li>
+            <li data-zh><strong>提升 Target SDK 至 24：</strong>符合 Android 15 最低安裝門檻（原版 SDK 23 會被系統阻擋安裝）。</li>
+            <li data-en><strong>Unique device ID fix:</strong> Removes the legacy phone-state permission that returned a dummy constant on Android 10+ and caused different phones to collide onto one shared account.</li>
+            <li data-zh><strong>修正裝置 ID 衝突：</strong>移除在 Android 10+ 失效的舊版電話狀態權限，避免不同玩家的手機取得相同預設 ID 而誤登同一帳號。</li>
           </ul>
-          <div class="link-row"><a href="https://github.com/kitzure/littleprince-launcher/releases/download/v1.1/StarwishReunion-1.13.0-android10-fix.apk">Download APK ↓</a></div>
-          <p><code>StarwishReunion-1.13.0-android10-fix.apk</code> · 181.0 MB · signed with a new key, so uninstall any older copy of the app first. Requires Android 4.1+ on a phone that can run 32-bit apps. Phones that are 64-bit only (for example Pixel 7 and later) cannot run this 2016 Unity game.</p>
-          <div class="checksum"><small>SHA-256 · ANDROID APK</small><code>05451a0ebd7a22cf2bafb36f7c29ee9a65b83f816e64926c9edcdf8fd2531ca0</code></div>
-          <p>Unofficial and not affiliated with the publisher. Use it only if you are entitled to the original app.</p>
+
+          <div class="release-box">
+            <div class="release-box-head">
+              <strong>Android 4.1–15 (32-bit ARM) · <code>StarwishReunion-1.13.0-android10-fix.apk</code> (181.0 MB)</strong>
+              <a data-dl-url="android" href="https://github.com/kitzure/littleprince-launcher/releases/download/v1.1/StarwishReunion-1.13.0-android10-fix.apk">
+                <span data-en>Download APK ↓</span><span data-zh>下載 APK ↓</span>
+              </a>
+            </div>
+            <p data-en>Signed with a new key — uninstall any older copy first. Requires a phone whose CPU/OS still supports 32-bit <code>armeabi-v7a</code> apps (64-bit-only devices such as Pixel 7 and later cannot execute 32-bit Unity binaries).</p>
+            <p data-zh>採用新金鑰重新簽署，安裝前請先解除安裝舊版。手機須支援 32 位元 <code>armeabi-v7a</code> 應用程式（Pixel 7 等純 64 位元手機無法執行）。</p>
+            <div class="checksum-row">
+              <code id="guide-sha-apk" data-dl-sha="android">05451a0ebd7a22cf2bafb36f7c29ee9a65b83f816e64926c9edcdf8fd2531ca0</code>
+              <button class="sha-copy" type="button" data-copy-target="guide-sha-apk">
+                <span data-en>Copy</span><span data-zh>複製</span>
+              </button>
+            </div>
+          </div>
         </section>
       </article>
     </div>
   </main>
-  <footer class="site-footer"><span>Unofficial community project. Original content belongs to its rights holders.</span></footer>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>
+        <span data-en>Unofficial free preservation project. Original games, artwork, music, and characters belong to their respective rights holders.</span>
+        <span data-zh>非官方免費保存專案。原版遊戲、美術、音樂與角色版權均歸原權利人所有。</span>
+      </span>
+      <div class="footer-links">
+        <a href="./"><span data-en>Home</span><span data-zh>首頁</span></a>
+        <a href="checksums.txt">SHA-256</a>
+        <a href="https://github.com/kitzure/littleprince-launcher" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>

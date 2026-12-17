@@ -1,12 +1,20 @@
 {
   "version": "v1.2",
-  "platform": "Windows",
-  "filename": "littleprince-launcher-v1.2.zip",
-  "url": "https://github.com/kitzure/littleprince-launcher/releases/download/v1.2/littleprince-launcher-v1.2.zip",
-  "backup_url": "",
-  "size_bytes": 34204240,
-  "sha256": "8bbce81be3581253b5543f4da0f0edff91bfc842b10c7634278668ecc139b216",
   "release_page": "https://github.com/kitzure/littleprince-launcher/releases/tag/v1.2",
+  "windows": {
+    "platform": "Windows 10 / 11 (x64)",
+    "filename": "littleprince-launcher-v1.2.zip",
+    "url": "https://github.com/kitzure/littleprince-launcher/releases/download/v1.2/littleprince-launcher-v1.2.zip",
+    "size_bytes": 34204240,
+    "sha256": "8bbce81be3581253b5543f4da0f0edff91bfc842b10c7634278668ecc139b216"
+  },
+  "macos": {
+    "platform": "macOS 10.15+ (Apple Silicon & Intel)",
+    "filename": "littleprince-launcher-macos.zip",
+    "url": "https://github.com/kitzure/littleprince-launcher/releases/download/v1.2/littleprince-launcher-macos.zip",
+    "size_bytes": 60084700,
+    "sha256": "83f0e03474b0f3b120ca0a1a3a3a96c7779dabb1a4f3cd4f6a2643965c352a4a"
+  },
   "android": {
     "title": "星夜重圓 Starwish Reunion",
     "version": "1.13.0",

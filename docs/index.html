@@ -1,184 +1,415 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-ui-lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fff6df">
-  <meta name="description" content="A community Windows launcher for Little Prince, Starwish Legend, Prince Adventure, Little Prince Online, 星願思語 and Starwish Reunion. Download the launcher and read the setup guide.">
-  <meta property="og:title" content="Little Prince Launcher">
-  <meta property="og:description" content="Six Starwish games. One Windows launcher. Download, setup and support information.">
+  <meta name="theme-color" content="#f7f5ee">
+  <meta name="description" content="Free community preservation launcher for six classic Starwish Little Prince games (LP1, LP2, LP3, LPO, 星願思語, 星夜重圓) on Windows and macOS, with local accounts, saves, LAN multiplayer, and mods.">
+  <meta property="og:title" content="Little Prince Launcher · 星願小王子啟動器 (Windows & macOS)">
+  <meta property="og:description" content="Six classic Starwish games preserved locally on Windows & macOS. Bundled Python, local accounts & saves, LAN multiplayer, and reversible mods.">
   <meta property="og:type" content="website">
-  <title>Little Prince Launcher — Download for Windows</title>
+  <title>Little Prince Launcher · 星願小王子啟動器 — Windows & macOS</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/site.css">
-  <link rel="preload" as="image" href="assets/home-background.png">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("lp_site_lang");
+        var lang = saved || (/^zh/i.test(navigator.language || "") ? "zh" : "en");
+        document.documentElement.setAttribute("data-ui-lang", lang === "zh" ? "zh" : "en");
+      } catch (e) {}
+    })();
+  </script>
   <script src="assets/site.js" defer></script>
-  <style>
-    /* Home-only composition. Shared styles and the guide are unchanged. */
-    .home-page .home-main {
-      display: flex;
-      align-items: center;
-      padding: 40px 0 56px;
-    }
-    .home-page .home-stage {
-      width: min(1180px, calc(100% - 64px));
-      display: grid;
-      grid-template-columns: minmax(0, 1.12fr) minmax(0, 500px);
-      gap: 48px;
-      align-items: center;
-      margin: 0 auto;
-    }
-    .character-scene { min-width: 0; }
-    .scene-art {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 10px 0;
-    }
-    .home-page .scene-art .character {
-      position: relative;
-      display: block;
-      top: auto;
-      left: auto;
-      right: auto;
-      width: 55%;
-      max-width: 330px;
-      height: auto;
-      flex: 0 1 55%;
-      object-fit: contain;
-      transform: none;
-      transform-origin: 50% 55%;
-      animation: character-flight 6.8s ease-in-out infinite;
-      will-change: transform;
-    }
-    .home-page .scene-art .princess {
-      --flight-rest-y: -18px;
-      --flight-rest-angle: -4deg;
-      --flight-x: 8px;
-      --flight-rise: 16px;
-      --flight-tilt: 1.6deg;
-      animation-delay: -1.2s;
-      margin-right: -7%;
-      transform: translateY(-18px) rotate(-4deg);
-      z-index: 2;
-    }
-    .home-page .scene-art .prince {
-      --flight-rest-y: 20px;
-      --flight-rest-angle: 4deg;
-      --flight-x: -7px;
-      --flight-rise: 19px;
-      --flight-tilt: -1.4deg;
-      animation-duration: 8.2s;
-      animation-delay: -4.3s;
-      transform: translateY(20px) rotate(4deg);
-    }
-    @keyframes character-flight {
-      0%, 100% {
-        transform: translate3d(0, var(--flight-rest-y), 0)
-          rotate(var(--flight-rest-angle));
-      }
-      50% {
-        transform: translate3d(var(--flight-x),
-          calc(var(--flight-rest-y) - var(--flight-rise)), 0)
-          rotate(calc(var(--flight-rest-angle) + var(--flight-tilt)));
-      }
-    }
-    .home-page .home-context {
-      width: auto;
-      max-width: 440px;
-      margin: 36px auto 0;
-      padding: 12px 18px;
-      font-size: 12px;
-      text-align: left;
-    }
-    .home-page .panel-shell { width: 100%; }
-    .home-page .button-guide { justify-content: flex-start; }
-    @media (max-width: 1050px) and (min-width: 901px) {
-      .home-page .home-stage {
-        width: calc(100% - 48px);
-        grid-template-columns: minmax(0, 1fr) minmax(0, 470px);
-        gap: 24px;
-      }
-      .home-page .home-context { font-size: 11px; }
-    }
-    @media (max-width: 900px) {
-      .home-page .home-main { padding: 26px 0 32px; }
-      .home-page .home-stage {
-        width: min(500px, calc(100% - 28px));
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 32px;
-        margin: 0 auto;
-      }
-      .home-page .panel-shell { order: -1; }
-      .scene-art { max-width: 390px; margin: 0 auto; padding: 14px 6px; }
-      .home-page .scene-art .character { width: 52%; max-width: 200px; flex-basis: 52%; }
-      .home-page .scene-art .princess {
-        --flight-rest-y: -8px; --flight-x: 4px; --flight-rise: 10px;
-        transform: translateY(-8px) rotate(-4deg);
-      }
-      .home-page .scene-art .prince {
-        --flight-rest-y: 8px; --flight-x: -4px; --flight-rise: 12px;
-        transform: translateY(8px) rotate(4deg);
-      }
-      .home-page .home-context {
-        margin-top: 14px;
-        text-align: center;
-        font-size: 11px;
-      }
-    }
-    @media (max-width: 430px) {
-      .home-page .home-main { padding-top: 20px; }
-      .home-page .home-stage { gap: 20px; }
-      .home-page .scene-art { max-width: 300px; }
-      .home-page .home-context { padding: 10px 12px; font-size: 10px; }
-    }
-    @media (prefers-reduced-motion: reduce), print {
-      .home-page .scene-art .character { animation: none; will-change: auto; }
-    }
-  </style>
 </head>
-<body class="home-page">
-  <a class="skip-link" href="#main">Skip to content</a>
+<body>
+  <a class="skip-link" href="#main">
+    <span data-en>Skip to content</span>
+    <span data-zh>跳至主要內容</span>
+  </a>
+
   <header class="site-header">
     <a class="brand" href="./" aria-label="Little Prince Launcher home">
-      <img class="brand-icon" src="assets/favicon.svg" alt="" width="30" height="29" aria-hidden="true">
-      <span>Little Prince <small>COMMUNITY LAUNCHER</small></span>
+      <img class="brand-icon" src="assets/favicon.svg" alt="" width="32" height="31">
+      <span class="brand-text">
+        <span class="brand-title" data-en>Little Prince Launcher</span>
+        <span class="brand-title" data-zh>星願小王子 啟動器</span>
+        <span class="brand-sub" data-en>Community Preservation · Windows &amp; macOS</span>
+        <span class="brand-sub" data-zh>非官方遊戲保存計劃 · Windows 及 macOS</span>
+      </span>
     </a>
-    <nav aria-label="Main navigation">
-      <a href="./" aria-current="page">Home</a>
-      <a href="guide.html">Guide</a>
-      <a href="https://github.com/kitzure/littleprince-launcher" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-    </nav>
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="./" aria-current="page">
+          <span data-en>Home</span><span data-zh>首頁</span>
+        </a>
+        <a href="guide.html">
+          <span data-en>Setup Guide</span><span data-zh>安裝與支援指南</span>
+        </a>
+        <a href="https://github.com/kitzure/littleprince-launcher" target="_blank" rel="noopener noreferrer">
+          GitHub <span aria-hidden="true">↗</span>
+        </a>
+      </nav>
+      <button class="lang-toggle" type="button" data-lang-toggle>中文 / EN</button>
+    </div>
   </header>
 
   <main id="main" class="home-main">
-    <h1 class="sr-only">Littleprince Launcher</h1>
-    <div class="home-stage">
-      <div class="character-scene">
-        <div class="scene-art" aria-hidden="true">
-          <img class="character princess" src="assets/princess.png" alt="" width="800" height="926" fetchpriority="high">
-          <img class="character prince" src="assets/prince.png" alt="" width="800" height="938" fetchpriority="high">
+    <div class="shell">
+      <div class="hero-grid">
+        <!-- Left: Headline + Multi-OS Download Card -->
+        <div class="hero-copy">
+          <div class="kicker-row">
+            <span class="badge-pill">
+              <span class="badge-dot" aria-hidden="true"></span>
+              <span>v1.2 · Windows &amp; macOS</span>
+            </span>
+            <span class="badge-pill badge-free">
+              <span data-en>100% Free · Never Sold</span>
+              <span data-zh>永久免費 · 切勿付款購買</span>
+            </span>
+          </div>
+
+          <h1 class="hero-title">
+            <span data-en>Six Starwish classics (2006–2016), preserved locally on your computer.</span>
+            <span data-zh>六款《星願小王子》經典作品（2006–2016），於本機完整重現。</span>
+          </h1>
+
+          <p class="hero-lead">
+            <span data-en>Runs local AMF and HTTP replacement servers on <code>127.0.0.1</code> so offline accounts, saves, unlocked minigames, castle wardrobe, LPO LAN battles, and reversible mods keep working long after Flash end-of-life.</span>
+            <span data-zh>於本機 <code>127.0.0.1</code> 運行替代 AMF／HTTP 伺服器，完整保留離線帳戶、進度存檔、解鎖小遊戲、角色紙娃娃衣櫥、區域網路對戰及可還原模組。</span>
+          </p>
+
+          <section class="dl-card" aria-label="Downloads">
+            <div class="os-tabs" role="tablist" aria-label="Operating system">
+              <button class="os-tab" type="button" role="tab" aria-selected="true" data-os-tab="windows">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 2.4 7.2 1.5v6H1zm7.1-1L15 0.5v7H8.1zM1 8.4h6.2v6L1 13.5zm7.1 0H15v7l-6.9-1z"/></svg>
+                <span>Windows</span>
+              </button>
+              <button class="os-tab" type="button" role="tab" aria-selected="false" data-os-tab="macos">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.6 8.5c0-1.7 1.4-2.5 1.5-2.6-.8-1.2-2.1-1.3-2.5-1.4-1.1-.1-2.1.6-2.6.6-.6 0-1.4-.6-2.3-.6-1.2 0-2.3.7-2.9 1.8-1.2 2.1-.3 5.3.9 7 .6.8 1.3 1.8 2.2 1.7.9 0 1.2-.6 2.3-.6s1.4.6 2.3.6c1 0 1.6-.8 2.2-1.7.7-1 1-1.9 1-2-.1 0-2.1-.8-2.1-2.8zM9.8 3.3c.5-.6.8-1.4.7-2.3-.7 0-1.6.5-2.1 1.1-.4.5-.8 1.4-.7 2.2.8.1 1.6-.4 2.1-1z"/></svg>
+                <span>macOS</span>
+              </button>
+              <button class="os-tab" type="button" role="tab" aria-selected="false" data-os-tab="android">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.1 3.3 4 1.5a.3.3 0 1 1 .5-.3l1.1 1.8a5.7 5.7 0 0 1 4.8 0L11.5 1.2a.3.3 0 1 1 .5.3L10.9 3.3A5 5 0 0 1 13 7.3H3a5 5 0 0 1 2.1-4zM5.8 5.5a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1zm4.4 0a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1zM3 8h10v4.5A1.5 1.5 0 0 1 11.5 14h-7A1.5 1.5 0 0 1 3 12.5z"/></svg>
+                <span>Android</span>
+              </button>
+            </div>
+
+            <!-- Windows Pane -->
+            <div class="os-pane" data-os-pane="windows">
+              <a class="cta-download" data-dl-url="windows" href="https://github.com/kitzure/littleprince-launcher/releases/download/v1.2/littleprince-launcher-v1.2.zip">
+                <span class="cta-main">
+                  <span class="cta-label" data-en>Download for Windows</span>
+                  <span class="cta-label" data-zh>下載 Windows 版啟動器</span>
+                  <span class="cta-meta" data-en>v1.2 · 34.2 MB ZIP · Bundled Python + Tauri .exe (Win 10/11)</span>
+                  <span class="cta-meta" data-zh>v1.2 · 34.2 MB ZIP · 內建 Python 及原生視窗（Win 10/11）</span>
+                </span>
+                <svg class="cta-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 19h14"/></svg>
+              </a>
+              <ol class="os-steps">
+                <li data-en>Extract the ZIP into a writable folder and run <code>Little Prince Launcher.exe</code>.</li>
+                <li data-zh>解壓縮整個資料夾，執行 <code>Little Prince Launcher.exe</code>。</li>
+                <li data-en>Accept the UAC prompt so port 80 and the temporary hosts redirect can start.</li>
+                <li data-zh>允許管理員權限提示，以啟用連接埠 80 與暫時性 hosts 轉向。</li>
+                <li data-en>Create a local account under <strong>Accounts</strong>, pick a game, and press <strong>Play</strong>.</li>
+                <li data-zh>在底部<strong>帳戶設定</strong>建立本機帳號，選擇遊戲並按<strong>開始遊戲</strong>。</li>
+              </ol>
+              <div class="sha-bar">
+                <code id="home-sha-win" data-dl-sha="windows">8bbce81be3581253b5543f4da0f0edff91bfc842b10c7634278668ecc139b216</code>
+                <button class="sha-copy" type="button" data-copy-target="home-sha-win">SHA-256</button>
+              </div>
+            </div>
+
+            <!-- macOS Pane -->
+            <div class="os-pane" data-os-pane="macos" hidden>
+              <a class="cta-download" data-dl-url="macos" href="https://github.com/kitzure/littleprince-launcher/releases/download/v1.2/littleprince-launcher-macos.zip">
+                <span class="cta-main">
+                  <span class="cta-label" data-en>Download for macOS</span>
+                  <span class="cta-label" data-zh>下載 macOS 版啟動器</span>
+                  <span class="cta-meta" data-en>v1.2 · 60.1 MB ZIP · Native .app + Python + Pepper Flash (macOS 10.15+)</span>
+                  <span class="cta-meta" data-zh>v1.2 · 60.1 MB ZIP · 原生 .app + Python + Pepper Flash（Intel / Apple Silicon）</span>
+                </span>
+                <svg class="cta-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 19h14"/></svg>
+              </a>
+              <ol class="os-steps">
+                <li data-en>Unzip and right-click <code>Little Prince Launcher.app</code> → <strong>Open</strong> on first launch.</li>
+                <li data-zh>解壓縮後，首次啟動請對 <code>Little Prince Launcher.app</code> 按右鍵 → <strong>打開</strong>。</li>
+                <li data-en><strong>No admin rights or <code>/etc/hosts</code> edits needed</strong> — Flash domains route via local proxy <code>:8900</code>.</li>
+                <li data-zh><strong>無需管理員權限或修改 <code>/etc/hosts</code></strong> — 遊戲網域經本機代理 <code>:8900</code> 自動轉發。</li>
+                <li data-en>Press <strong>Play</strong>: Chromium M87 downloads once automatically (uses Rosetta 2 on Apple Silicon). From source: run <code>./LittlePrinceLauncher.command</code>.</li>
+                <li data-zh>按<strong>開始遊戲</strong>即自動下載一次 Chromium M87（Apple Silicon 經 Rosetta 2 執行）；原始碼可直接執行 <code>./LittlePrinceLauncher.command</code>。</li>
+              </ol>
+              <div class="sha-bar">
+                <code id="home-sha-mac" data-dl-sha="macos">83f0e03474b0f3b120ca0a1a3a3a96c7779dabb1a4f3cd4f6a2643965c352a4a</code>
+                <button class="sha-copy" type="button" data-copy-target="home-sha-mac">SHA-256</button>
+              </div>
+            </div>
+
+            <!-- Android Pane -->
+            <div class="os-pane" data-os-pane="android" hidden>
+              <a class="cta-download" data-dl-url="android" href="https://github.com/kitzure/littleprince-launcher/releases/download/v1.1/StarwishReunion-1.13.0-android10-fix.apk">
+                <span class="cta-main">
+                  <span class="cta-label" data-en>Starwish Reunion APK (Android)</span>
+                  <span class="cta-label" data-zh>下載《星夜重圓》Android 修補版 APK</span>
+                  <span class="cta-meta" data-en>v1.13.0 · 181.0 MB APK · OBB bundled · Android 10–15 fix (32-bit ARM)</span>
+                  <span class="cta-meta" data-zh>v1.13.0 · 181.0 MB APK · 內建 OBB 資料包 · 修正 Android 10–15 安裝與裝置 ID</span>
+                </span>
+                <svg class="cta-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 19h14"/></svg>
+              </a>
+              <ol class="os-steps">
+                <li data-en>Repackages the official <code>com.Starwish.LP1</code> app with its OBB data embedded into one APK.</li>
+                <li data-zh>將官方 OBB 資料包整合進單一 APK，解決 Android 11+ 無法手動複製 <code>Android/obb</code> 的限制。</li>
+                <li data-en>Raises target SDK to 24 (for Android 15 install policy) and fixes the shared device-ID login collision on Android 10+.</li>
+                <li data-zh>提升 Target SDK 至 24（支援 Android 15 安裝），並修正 Android 10+ 裝置 ID 衝突問題。</li>
+                <li data-en>Requires an Android phone supporting 32-bit ARM apps (64-bit-only phones like Pixel 7+ cannot run 2016 Unity 32-bit binaries).</li>
+                <li data-zh>手機須支援 32 位元應用程式（Pixel 7 等純 64 位元機種無法執行此 2016 年 Unity 遊戲）。</li>
+              </ol>
+              <div class="sha-bar">
+                <code id="home-sha-apk" data-dl-sha="android">05451a0ebd7a22cf2bafb36f7c29ee9a65b83f816e64926c9edcdf8fd2531ca0</code>
+                <button class="sha-copy" type="button" data-copy-target="home-sha-apk">SHA-256</button>
+              </div>
+            </div>
+
+            <div class="dl-footer-links">
+              <a href="guide.html">
+                <span data-en>Read full setup &amp; port guide →</span>
+                <span data-zh>閱讀完整安裝與連接埠指南 →</span>
+              </a>
+              <a href="https://github.com/kitzure/littleprince-launcher/releases" target="_blank" rel="noopener noreferrer">
+                <span data-en>All GitHub releases ↗</span>
+                <span data-zh>所有版本發佈 ↗</span>
+              </a>
+            </div>
+          </section>
         </div>
-        <p class="home-context">A community preservation project for game copies you legally own.<br>Not an official release, and not the newer Starwish Party app.</p>
-      </div>
-      <div class="panel-shell">
-        <p class="panel-top-label"><span class="sr-only">Version <span data-version>v1.2</span></span><img src="assets/version-label.svg" alt="" aria-hidden="true"></p>
-        <section class="download-panel" aria-labelledby="download-title">
-          <h2 id="download-title" class="sr-only">Download for Windows</h2>
-          <div class="panel-label"><span class="status-dot" aria-hidden="true"></span> WINDOWS ONLY</div>
-          <a class="button button-download" data-download href="https://github.com/kitzure/littleprince-launcher/releases/download/v1.2/littleprince-launcher-v1.2.zip">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 16v5h14v-5"/></svg>
-            <span>Download for Windows<small data-download-meta>v1.2 · 34.2 MB · ZIP</small></span>
-          </a>
-          <a class="button button-guide" href="guide.html">Read the setup guide <span aria-hidden="true">→</span></a>
-          <p class="download-note">Unzip and run — Python is included.<br>Games download when you first press Play.</p>
-          <a class="mirror-link" href="https://github.com/kitzure/littleprince-launcher/releases">Looking for an older version? See all releases.</a>
-          <a class="button button-guide" href="guide.html#android">星夜重圓 Starwish Reunion for Android <span aria-hidden="true">→</span></a>
+
+        <!-- Right: Interactive Miniature of the Real v1.2 Launcher Window -->
+        <section class="launcher-mock" aria-label="Interactive launcher preview">
+          <div class="mock-titlebar">
+            <div class="mock-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            <span class="mock-window-label">
+              <span data-en>Launcher Window Preview — Click a title to inspect</span>
+              <span data-zh>啟動器介面預覽 — 點選左側遊戲查看支援詳情</span>
+            </span>
+            <span class="mock-status-pill">127.0.0.1:8080</span>
+          </div>
+
+          <div class="mock-body">
+            <div class="mock-rail" role="tablist" aria-label="Supported games">
+              <button class="mock-game-btn" type="button" role="tab" aria-selected="true" data-preview-game="LP1">
+                <span class="mock-thumb" style="background-image:url('assets/games/hero_lp1.png')"></span>
+                <span class="mock-game-txt"><b>星願小王子</b><small>Little Prince</small></span>
+              </button>
+              <button class="mock-game-btn" type="button" role="tab" aria-selected="false" data-preview-game="LP5">
+                <span class="mock-thumb" style="background-image:url('assets/games/hero_lp5.png')"></span>
+                <span class="mock-game-txt"><b>星夜重圓</b><small>Starwish Reunion</small></span>
+              </button>
+              <button class="mock-game-btn" type="button" role="tab" aria-selected="false" data-preview-game="LP2">
+                <span class="mock-thumb" style="background-image:url('assets/games/hero_lp2.png')"></span>
+                <span class="mock-game-txt"><b>星願外傳</b><small>Starwish Legend</small></span>
+              </button>
+              <button class="mock-game-btn" type="button" role="tab" aria-selected="false" data-preview-game="LP3">
+                <span class="mock-thumb" style="background-image:url('assets/games/hero_lp3.png')"></span>
+                <span class="mock-game-txt"><b>星願歷奇</b><small>Prince Adventure</small></span>
+              </button>
+              <button class="mock-game-btn" type="button" role="tab" aria-selected="false" data-preview-game="LP4">
+                <span class="mock-thumb" style="background-image:url('assets/games/hero_lp4.png')"></span>
+                <span class="mock-game-txt"><b>星願思語</b><small>星空聯盟</small></span>
+              </button>
+              <button class="mock-game-btn" type="button" role="tab" aria-selected="false" data-preview-game="LPO">
+                <span class="mock-thumb" style="background-image:url('assets/games/hero_lpo.png')"></span>
+                <span class="mock-game-txt"><b>星願小王子 Online</b><small>Online World</small></span>
+              </button>
+            </div>
+
+            <div class="mock-stage">
+              <div class="mock-art">
+                <img id="preview-hero" src="assets/games/hero_lp1.png" alt="Selected Starwish game banner" width="650" height="330">
+                <span class="mock-era-badge" id="preview-era">2006 · Flash Classic</span>
+                <span class="mock-os-badge" id="preview-os">Windows &amp; macOS</span>
+              </div>
+              <div class="mock-info">
+                <div class="mock-info-head">
+                  <h2 id="preview-title">Little Prince · 星願小王子</h2>
+                  <span class="mock-code-tag" id="preview-code">LP1</span>
+                </div>
+                <p class="mock-desc" id="preview-desc">
+                  Unlocked minigames, local account &amp; save persistence, star-element mod presets, and optional patches for original CD copies.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mock-dock">
+            <div class="mock-dock-chips">
+              <a class="mock-chip" id="preview-guide-link" href="guide.html#lp1">
+                <span data-en>Title notes →</span><span data-zh>遊戲說明 →</span>
+              </a>
+              <a class="mock-chip" href="guide.html#local-tools">
+                <span data-en>Accounts &amp; Mods</span><span data-zh>本機帳戶與模組</span>
+              </a>
+            </div>
+            <span class="mock-dock-note">
+              <span data-en>Games download on demand when you first press Play</span>
+              <span data-zh>首次按下開始遊戲時自動下載所需檔案</span>
+            </span>
+          </div>
         </section>
       </div>
+
+      <!-- Technical Architecture Summary -->
+      <section class="section-block" aria-labelledby="how-heading">
+        <div class="section-header">
+          <h2 id="how-heading">
+            <span data-en>How local preservation works</span>
+            <span data-zh>本機保存運作原理</span>
+          </h2>
+          <p>
+            <span data-en>No cloud accounts, no serial-key lockouts, and no permanent system changes.</span>
+            <span data-zh>無需官方連線驗證，所有進度儲存於本機資料夾，關閉即自動清理。</span>
+          </p>
+        </div>
+
+        <div class="facts-grid">
+          <article class="fact-card">
+            <h3>
+              <span data-en>Local AMF &amp; PHP Service Emulation</span>
+              <span data-zh>本機 AMF 與服務端模擬</span>
+            </h3>
+            <p>
+              <span data-en>The live publisher endpoint answers legacy CD activation checks with error <code>e091</code> and wipes activation data. The launcher intercepts <code>gateway.php</code> and <code>phpServices</code> locally on <code>127.0.0.1</code>, unlocking minigames and storing saves in <code>app/lpo/</code>.</span>
+              <span data-zh>官方舊伺服器目前對啟動驗證會回傳 <code>e091</code> 並清除啟動資料。啟動器於本機 <code>127.0.0.1</code> 接手 <code>gateway.php</code> 與 <code>phpServices</code>，解鎖小遊戲並將存檔寫入 <code>app/lpo/</code>。</span>
+            </p>
+          </article>
+
+          <article class="fact-card">
+            <h3>
+              <span data-en>Zero-Root Proxy on macOS · Clean Hosts on Windows</span>
+              <span data-zh>macOS 免權限代理 · Windows 自動還原 Hosts</span>
+            </h3>
+            <p>
+              <span data-en>On Windows, the launcher adds marked hosts redirects while open and removes them on exit. On macOS, Chromium M87 + Pepper Flash 32.0.0.465 connects through a localhost HTTP proxy (<code>:8900</code>) with a sandboxed <code>mms.cfg</code> allowlist — never touching <code>/etc/hosts</code> or port 80.</span>
+              <span data-zh>Windows 版僅於開啟期間寫入標記的 hosts 轉向，關閉時自動移除；macOS 版則透過本機 HTTP 代理（<code>:8900</code>）搭配 Chromium M87 與 Pepper Flash 32.0.0.465 執行，完全不修改 <code>/etc/hosts</code> 亦無需管理員密碼。</span>
+            </p>
+          </article>
+
+          <article class="fact-card">
+            <h3>
+              <span data-en>Accounts, Wardrobe, LAN Relay &amp; Reversible Mods</span>
+              <span data-zh>紙娃娃衣櫥、區域網路對戰與可還原模組</span>
+            </h3>
+            <p>
+              <span data-en>Manage multiple local player profiles, render character portraits with bundled Pillow, edit LPO's castle notice board, battle across a home network via the port <code>8443</code> XMLSocket relay, and apply mods that back up original values for one-click restore.</span>
+              <span data-zh>支援建立多個本機玩家帳號、內建 Pillow 即時繪製角色頭像、自訂城堡佈告欄、透過 <code>:8443</code> 中繼進行區網多人迷宮對戰，以及可隨時一鍵還原的數值模組。</span>
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- All 6 Games Overview Cards -->
+      <section class="section-block" aria-labelledby="catalog-heading">
+        <div class="section-header">
+          <h2 id="catalog-heading">
+            <span data-en>Supported Starwish titles</span>
+            <span data-zh>支援的六款星願系列作品</span>
+          </h2>
+          <p>
+            <span data-en>Click any title for platform notes, patches, and known limitations in the guide.</span>
+            <span data-zh>點選任一作品查看詳細平台相容性、光碟修補檔與注意事項。</span>
+          </p>
+        </div>
+
+        <div class="games-catalog">
+          <a class="catalog-card" href="guide.html#lp1">
+            <div class="catalog-banner"><img src="assets/games/hero_lp1.png" alt="" loading="lazy" width="650" height="330"></div>
+            <div class="catalog-body">
+              <div class="catalog-meta"><span class="catalog-code">LP1</span><span>Windows · macOS</span></div>
+              <h3>星願小王子 · Little Prince</h3>
+              <p data-en>Original learning minigame collection with local save records, star-element presets, and CD-copy SWF patches.</p>
+              <p data-zh>初代互動學習遊戲，支援本機進度紀錄、星之元素模組與原版光碟修補檔。</p>
+            </div>
+          </a>
+
+          <a class="catalog-card" href="guide.html#lp2">
+            <div class="catalog-banner"><img src="assets/games/hero_lp2.png" alt="" loading="lazy" width="650" height="330"></div>
+            <div class="catalog-body">
+              <div class="catalog-meta"><span class="catalog-code">LP2</span><span>Windows · macOS</span></div>
+              <h3>星願外傳 · Starwish Legend</h3>
+              <p data-en>The Vanishing Constellation sequel with local portal integration, logout patch, and progress presets.</p>
+              <p data-zh>《星座消失之謎》外傳篇章，整合本機啟動選單、登出修正修補檔與進度模組。</p>
+            </div>
+          </a>
+
+          <a class="catalog-card" href="guide.html#lp3">
+            <div class="catalog-banner"><img src="assets/games/hero_lp3.png" alt="" loading="lazy" width="650" height="330"></div>
+            <div class="catalog-body">
+              <div class="catalog-meta"><span class="catalog-code">LP3</span><span>Windows · macOS</span></div>
+              <h3>星願歷奇 · Prince Adventure</h3>
+              <p data-en>Farm Adventure with local account storage, full card-unlock mod presets, and CD-version patches.</p>
+              <p data-zh>《農場大作戰》歷奇篇章，支援本機帳戶存檔、全卡片解鎖模組與光碟修補檔。</p>
+            </div>
+          </a>
+
+          <a class="catalog-card" href="guide.html#lpo">
+            <div class="catalog-banner"><img src="assets/games/hero_lpo.png" alt="" loading="lazy" width="650" height="330"></div>
+            <div class="catalog-body">
+              <div class="catalog-meta"><span class="catalog-code">LPO</span><span>Windows · macOS</span></div>
+              <h3>星願小王子 Online</h3>
+              <p data-en>Local MMO server recreation: worlds, wardrobe, mail, friends, leaderboards, castle billboard, and LAN relay.</p>
+              <p data-zh>線上世界本機伺服器：支援世界地圖、紙娃娃衣櫥、信件好友、排行榜、佈告欄與區網連線。</p>
+            </div>
+          </a>
+
+          <a class="catalog-card" href="guide.html#lp4">
+            <div class="catalog-banner"><img src="assets/games/hero_lp4.png" alt="" loading="lazy" width="650" height="330"></div>
+            <div class="catalog-body">
+              <div class="catalog-meta"><span class="catalog-code">LP4</span><span>Windows · macOS</span></div>
+              <h3>星願思語 · 星空聯盟</h3>
+              <p data-en>Stage3D Flash web build with local login, shop, allies, leaderboards, and all 7 difficulty levels unlocked.</p>
+              <p data-zh>Stage3D 網頁版，本機處理登入、商店、夥伴與排行榜，預設開放完整 7 級難度。</p>
+            </div>
+          </a>
+
+          <a class="catalog-card" href="guide.html#lp5">
+            <div class="catalog-banner"><img src="assets/games/hero_lp5.png" alt="" loading="lazy" width="650" height="330"></div>
+            <div class="catalog-body">
+              <div class="catalog-meta"><span class="catalog-code">LP5</span><span>Win · Intel Mac · Android</span></div>
+              <h3>星夜重圓 · Starwish Reunion</h3>
+              <p data-en>Android remake run locally via Android 9 x86 emulator (or patched APK for 32-bit Android 10+ phones).</p>
+              <p data-zh>手機重製版，透過本機 Android 模擬器執行（另附 Android 10+ 手機修補版 APK）。</p>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <aside class="notice-strip" aria-label="Preservation notice">
+        <div>
+          <strong data-en>Educational &amp; preservation project:</strong>
+          <strong data-zh>教育與遊戲保存聲明：</strong>
+          <span data-en>Unofficial community tool for game copies you legally own. Not affiliated with Starwish Little Prince Ltd. or Starwish Fair, and does not include the newer <em>Starwish Party</em> mobile app.</span>
+          <span data-zh>本專案為非官方開源保存工具，僅供您合法擁有的遊戲副本使用；與星願小王子有限公司及官方新推出之《Starwish Party》無關。</span>
+        </div>
+        <a href="guide.html#limitations">
+          <span data-en>Scope &amp; disclaimers →</span>
+          <span data-zh>支援範圍與免責聲明 →</span>
+        </a>
+      </aside>
     </div>
   </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>
+        <span data-en>Unofficial free preservation project. Original games, artwork, music, and characters belong to their respective rights holders.</span>
+        <span data-zh>非官方免費保存專案。原版遊戲、美術、音樂與角色版權均歸原權利人所有。</span>
+      </span>
+      <div class="footer-links">
+        <a href="guide.html"><span data-en>Guide</span><span data-zh>指南</span></a>
+        <a href="checksums.txt">SHA-256</a>
+        <a href="https://github.com/kitzure/littleprince-launcher" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>

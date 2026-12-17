@@ -1,2 +1,3 @@
 8bbce81be3581253b5543f4da0f0edff91bfc842b10c7634278668ecc139b216  littleprince-launcher-v1.2.zip
+83f0e03474b0f3b120ca0a1a3a3a96c7779dabb1a4f3cd4f6a2643965c352a4a  littleprince-launcher-macos.zip
 05451a0ebd7a22cf2bafb36f7c29ee9a65b83f816e64926c9edcdf8fd2531ca0  StarwishReunion-1.13.0-android10-fix.apk

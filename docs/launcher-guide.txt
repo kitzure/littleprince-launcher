@@ -1,139 +1,76 @@
-LITTLE PRINCE LAUNCHER — WINDOWS v1.2
-Setup, how it works and support guide
+LITTLE PRINCE LAUNCHER — WINDOWS & macOS v1.2
+Setup, architecture, and troubleshooting guide
 
-Website: https://kitzure.github.io/littleprince-launcher/
+THIS LAUNCHER IS FREE. DO NOT PAY ANYONE FOR IT.
+Website:    https://kitzure.github.io/littleprince-launcher/
 Repository: https://github.com/kitzure/littleprince-launcher
 
-QUICK START
-1. Download the Windows ZIP and extract it into a new writable folder.
-   Do not launch it inside the ZIP.
-2. Double-click Little Prince Launcher.exe. Accept the administrator
-   prompt for the hosts redirect and port-80 service. Python is
-   bundled; nothing else needs installing.
-3. Choose a game and press Play once. A missing game or game browser
-   is downloaded first (one progress bar), then the game opens.
-   星夜重圓 asks once for Google's Android SDK licence, then sets up
-   its emulator and starts.
-4. Create a local account under Accounts at the bottom of the
-   launcher window, use it in the game, and keep the launcher open.
-   Close the window normally when finished.
-For original CD installations, back up the original files first and
-use the supplied patches in the launcher's app\patches folder.
+QUICK START — WINDOWS
+1. Extract littleprince-launcher-v1.2.zip into a writable folder.
+2. Run "Little Prince Launcher.exe" and accept the administrator prompt
+   (needed for the temporary hosts redirect and port 80). Python is bundled.
+3. Select a game and press Play. Missing game files and the Flash-capable
+   game browser download automatically on first launch.
+4. Create a local account under Accounts at the bottom of the launcher,
+   sign in with it inside the game, and keep the launcher open while playing.
 
-SUPPORTED TITLES
-- LP1: Little Prince
-- LP2: Starwish Legend
-- LP3: Prince Adventure
-- LPO: Little Prince Online
-- LP4: 星願思語 · 星空聯盟 (new in v1.1; web build, local server)
-- LP5: 星夜重圓 Starwish Reunion (new in v1.1; Android app in a local
-  emulator the launcher sets up; phone APK on the website guide)
-These titles have local launcher/server integration. Support is not
-an assurance that every original mode or service is complete.
-The newer Starwish Party app and LP4's classroom mode are not supported. The website's
-modern character artwork does not change the supported game list.
+QUICK START — macOS
+1. Extract littleprince-launcher-macos.zip (or clone the repository and run
+   ./LittlePrinceLauncher.command, or build the .app archive locally with
+   python3 tools/build_launcher.py).
+2. Open "Little Prince Launcher.app". If macOS Gatekeeper blocks first launch,
+   right-click the app and choose Open.
+3. No administrator rights or /etc/hosts changes are needed. On macOS the
+   launcher routes game domains through a localhost HTTP proxy (127.0.0.1:8900)
+   and runs Flash titles in Chromium M87 + Pepper Flash 32.0.0.465 (downloaded
+   once on first Play; runs via Rosetta 2 on Apple Silicon).
+4. Create a local account under Accounts and press Play.
 
-HOW IT WORKS
-The launcher temporarily redirects relevant classic-game hostnames
-to this computer and starts local services for the games' AMF calls.
-Default ports:
-- 80: CD-game service and hosts redirect.
-- 8080: game portal, account website and online-game gateway.
-- 8443: local multiplayer relay when enabled.
-Implemented game requests are handled locally; supported account,
-progress and score records are saved in the installation folder.
-Supplied patches adapt classic-client license checks and selected
-client behavior for this local setup.
-Normal settings answer unknown services locally rather than sending
-them to the publisher. Game/browser downloads still use the internet.
-Normal shutdown stops services and removes the added hosts entries.
-After a forced termination, use Revert hosts in the server menu.
+ORIGINAL CD COPIES
+If patching an existing CD installation instead of downloading through the
+launcher, back up your CD files first and use the patches in app/patches/.
 
-LOCAL FEATURES
-- Local accounts, profiles and available worlds.
-- Supported progress saves and per-title leaderboards.
-- Friends/mail between local accounts, and an editable notice board.
-- Accounts and Mods open inside the launcher window.
-- Per-game mod presets/fields, normally applied at the next login.
-- Server status and request logs.
-- Lobby/room handling; full multiplayer behavior is not guaranteed.
-These are local records, not the publisher's or a school's accounts.
+SUPPORTED GAMES
+- LP1: Little Prince 星願小王子 (Windows & macOS — Flash)
+- LP2: Starwish Legend 星願外傳 (Windows & macOS — Flash)
+- LP3: Prince Adventure 星願歷奇 (Windows & macOS — Flash)
+- LPO: Little Prince Online 星願小王子 Online (Windows & macOS — Flash, local server + LAN relay)
+- LP4: 星願思語 · 星空聯盟 (Windows & macOS — Stage3D Flash web build + local phpServices)
+- LP5: 星夜重圓 Starwish Reunion (Windows & Intel macOS via Android 9 x86 emulator;
+  Android 10+ 32-bit phones via patched APK. Apple Silicon's Android Emulator is
+  64-bit only and cannot run this 2016 32-bit Unity APK.)
 
-REQUIREMENTS
-- Windows desktop/laptop; no guarantee for old Windows or ARM/emulation.
-- Nothing to install: Python is bundled in app\runtime. The window
-  uses the Edge WebView2 Runtime built into Windows 11 / current 10.
-- Administrator rights for hosts redirection and port 80.
-- Free local ports and a writable installation folder.
-- Internet and additional disk space for missing browser/game files.
-  The launcher ZIP is not the complete game collection; individual
-  downloads can be hundreds of megabytes.
-- Starwish Reunion: hardware virtualization (Windows Hypervisor
-  Platform) and about 5 GB for the Android emulator and the game.
-- Game copies you legally own. No official key/subscription is supplied.
+Not included: the newer Starwish Party app, LP4 classroom/teacher mode, or
+official publisher account synchronization.
 
-DATA AND SAFETY
-Back up the installation folder before updating. Do not publish its
-personal account files, passwords or unredacted logs.
-Create a separate local password; do not reuse email/school passwords.
-Follow the Accounts site's validation for the legacy password fields.
-Servers may listen on network interfaces, not only localhost.
-Keep Windows Firewall enabled. Do not forward the local service ports
-on a router or expose this installation to the public internet.
-Installer sources are Catbox, Pixeldrain or trusted self-hosted HTTP(S).
-Google Drive installer URLs and redirects are disabled.
+LOCAL PORTS & ROUTING
+Windows:
+- Port 80:   CD-game activation/AMF server + temporary hosts redirect
+- Port 8080: Game portal, local accounts site (/web), Mods (/mods), LPO/LP4/LP5 services
+- Port 8443: Local LAN multiplayer relay for LPO
 
-LIMITATIONS
-- The launcher is Windows-only, not a macOS/Linux/Android/iOS app.
-- Legacy Flash compatibility varies. The offered game browser is the
-  compatibility path; Ruffle may render or behave differently.
-- Local server recreation is partial. Some original functions, asset
-  requests and multiplayer modes may differ or fail.
-- No official matchmaking, school-account import, subscription or
-  cloud account synchronization is provided.
-- Offline play is not guaranteed for every mode or missing asset.
-- This project is not affiliated with the original publisher.
+macOS:
+- Port 8900: Local HTTP proxy passed to Chromium M87 (--proxy-server), replacing hosts edits
+- Port 8081: CD-game activation/AMF server (--no-hosts)
+- Port 8080: Game portal, local accounts site (/web), Mods (/mods), LPO/LP4/LP5 services
+- Port 8443: Local LAN multiplayer relay for LPO
 
-TROUBLESHOOTING
-SmartScreen warning: the exe is not code-signed. Check the checksum
-below, then choose More info, Run anyway.
-Window does not open: unzip the whole folder (the exe needs
-WebView2Loader.dll and app\ beside it); on older Windows 10 install
-the Edge WebView2 Runtime. See %TEMP%\littleprince-launcher.log.
-Admin prompt cancelled: reopen the exe and accept the prompt for the
-full hosts/CD setup; port 80 and redirects may fail without elevation.
-Port conflict: close other launchers/apps using that port. Read the log.
-Advanced local testing (source checkout, Python 3 with Tkinter):
-python Start_Server_GUI.pyw --no-hosts --port 18080
-That test command does not enable the normal CD hostname redirect.
-Official site opens: keep the launcher running, verify hosts redirect,
-and use the game browser. DNS-over-HTTPS can bypass the redirect.
-Download failure: check network, disk and logs; select a permitted
-mirror or trusted self-hosted pack. A launcher mirror is not a
-replacement for a broken individual game-pack URL.
-Redirect remains after a crash: use Revert hosts. Back up
-the hosts file before manual edits.
-Mod missing: check the title/account, then log out and enter the game
-again. Changes are normally sent by the local server at login.
-Report unresolved issues at the repository's Issues page. Remove
-personal details and passwords from log excerpts before posting.
+DATA & SAFETY
+- Accounts, saves, wardrobe, notice board, and mod backups are stored inside
+  your launcher folder (app/lpo/accounts.json and reunion_players.json).
+- Back up app/lpo/ before updating or deleting the folder.
+- Use a separate local password, never a real email or school password.
+- Do not forward ports 80, 8080, 8081, or 8443 to the public internet.
 
-DOWNLOAD AND INTEGRITY
-Version: Windows v1.2
-Filename: littleprince-launcher-v1.2.zip
-Size: 34,204,240 bytes (about 34.2 MB)
-Primary:
-https://github.com/kitzure/littleprince-launcher/releases/download/v1.2/littleprince-launcher-v1.2.zip
-Older versions:
-https://github.com/kitzure/littleprince-launcher/releases
-SHA-256:
-8bbce81be3581253b5543f4da0f0edff91bfc842b10c7634278668ecc139b216
-PowerShell check:
-Get-FileHash .\littleprince-launcher-v1.2.zip -Algorithm SHA256
+CHECKSUMS (SHA-256)
+- littleprince-launcher-v1.2.zip (Windows, 34.2 MB):
+  8bbce81be3581253b5543f4da0f0edff91bfc842b10c7634278668ecc139b216
+- littleprince-launcher-macos.zip (macOS, 60.1 MB):
+  83f0e03474b0f3b120ca0a1a3a3a96c7779dabb1a4f3cd4f6a2643965c352a4a
+- StarwishReunion-1.13.0-android10-fix.apk (Android 10+, 181.0 MB):
+  05451a0ebd7a22cf2bafb36f7c29ee9a65b83f816e64926c9edcdf8fd2531ca0
 
-RIGHTS AND OWNERSHIP
-An unofficial educational/preservation project. Original games,
-characters, artwork, music and code belong to Starwish Little Prince
-Ltd. / Starwish Fair and their respective developers/rights holders.
-Use only game copies you legally own. Do not sell this package or use
-it to obtain games you do not own. Support official releases when available.
+DISCLAIMER
+Unofficial community preservation project. Not affiliated with Starwish Little
+Prince Ltd., Starwish Fair, or the original developers. Use only game copies
+you legally own. Free software — never buy or sell this launcher.
