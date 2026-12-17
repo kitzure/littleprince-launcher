@@ -271,8 +271,11 @@ class Launcher:
         if fetcher is None:
             return None
         lang = self.mod.read_language()
-        self.ui.task = {"label": "下載遊戲瀏覽器" if lang == "zh" else "Getting the game browser",
-                        "pct": 0, "detail": ""}
+        if sys.platform == "darwin":
+            label = "下載 Flash 執行環境 (Chromium M87)" if lang == "zh" else "Getting Flash runtime (Chromium M87)"
+        else:
+            label = "下載遊戲瀏覽器" if lang == "zh" else "Getting the game browser"
+        self.ui.task = {"label": label, "pct": 0, "detail": ""}
         import re
 
         def say(msg):
@@ -461,6 +464,8 @@ class Launcher:
                           "banner": "/banners/hero_%s.png" % code.lower()})
         return {
             "version": getattr(mod, "VERSION", ""),
+            "platform": sys.platform,
+            "needs_admin": os.name == "nt",
             "lang": lang,
             "admin": bool(mod.is_admin()),
             "running": running, "online": online,
@@ -491,6 +496,8 @@ class Launcher:
                 b.online_srv.stop()
             if b.relay_srv is not None and b.relay_srv.running:
                 b.relay_srv.stop()
+            if getattr(b, "proxy_srv", None) is not None and b.proxy_srv.running:
+                b.proxy_srv.stop()
         finally:
             self.ui.note("launcher closed - servers stopped")
 
@@ -633,10 +640,13 @@ def main():
         return default
 
     ui_port = int(opt("--ui-port", "8099"))
-    port = int(opt("--port", "80"))
+    default_port = "8081" if sys.platform == "darwin" else "80"
+    port = int(opt("--port", default_port))
     online_port = int(opt("--online-port", "8080"))
-    use_hosts = "--no-hosts" not in args
+    use_hosts = ("--no-hosts" not in args) and (sys.platform != "darwin" or "--hosts" in args)
     online = "--no-online" not in args
+    watch_stdin = "--watch-stdin" in args
+    open_browser = "--open" in args
 
     _stub_launcher_ui()
     mod = _load_backend_module()
@@ -657,8 +667,19 @@ def main():
     httpd.daemon_threads = True
     box["httpd"] = httpd
     ui.note("launcher window served on http://127.0.0.1:%d/" % ui_port)
+    if watch_stdin:
+        def _watch_parent():
+            try:
+                sys.stdin.buffer.read(1)
+            except Exception:                                         # noqa: BLE001
+                pass
+            app.quit()
+            os._exit(0)
+        threading.Thread(target=_watch_parent, daemon=True).start()
     if backend.autostart():
         threading.Thread(target=backend.start, daemon=True).start()
+    if open_browser:
+        threading.Timer(0.4, lambda: mod.open_url("http://127.0.0.1:%d/" % ui_port)).start()
     try:
         httpd.serve_forever(poll_interval=0.25)
     finally:

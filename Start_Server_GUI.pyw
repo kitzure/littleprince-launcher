@@ -31,10 +31,15 @@ import os
 import queue
 import re
 import socket
+import ssl
 import subprocess
 import sys
 import threading
 import time
+
+if sys.platform == "darwin" and "SSL_CERT_FILE" not in os.environ:
+    if not ssl.get_default_verify_paths().cafile and os.path.isfile("/etc/ssl/cert.pem"):
+        os.environ["SSL_CERT_FILE"] = "/etc/ssl/cert.pem"
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
@@ -58,6 +63,8 @@ def _messagebox():
 # ─────────────────────────── platform helpers ────────────────────────────────
 
 def is_admin():
+    if os.name != "nt":
+        return bool(hasattr(os, "geteuid") and os.geteuid() == 0)
     try:
         import ctypes
         return bool(ctypes.windll.shell32.IsUserAnAdmin())
@@ -402,7 +409,10 @@ def open_url(url, dry_run=False):
     except Exception:
         pass
     try:
-        os.startfile(url)
+        if os.name == "nt":
+            os.startfile(url)
+        elif sys.platform == "darwin":
+            subprocess.Popen(["open", url])
     except Exception:
         pass
     return url
@@ -418,8 +428,11 @@ def open_in_browser(redirect_ready, port, dry_run=False):
             return url
     except Exception:
         pass
-    try:                                    # Windows fallback when no browser is registered
-        os.startfile(url)
+    try:                                    # Platform fallback when no browser is registered
+        if os.name == "nt":
+            os.startfile(url)
+        elif sys.platform == "darwin":
+            subprocess.Popen(["open", url])
     except Exception:
         pass
     return url
@@ -684,16 +697,23 @@ class WindowsBackend:
     title = APP_TITLE
     version = VERSION
     background_start = False        # the servers here run inside this process
-    mono_font = ("Consolas", 9)
+    mono_font = ("Menlo", 10) if sys.platform == "darwin" else ("Consolas", 9)
 
-    def __init__(self, port=80, use_hosts=True, online_port=8080, online=True):
+    def __init__(self, port=None, use_hosts=None, online_port=8080, online=True, proxy_port=8900):
+        is_mac = sys.platform == "darwin"
+        if port is None:
+            port = 8081 if is_mac else 80
+        if use_hosts is None:
+            use_hosts = not is_mac
         self.port = port
         self.use_hosts = use_hosts
         self.online_port = online_port
+        self.proxy_port = proxy_port
         self.server = Server(port=port, use_hosts=use_hosts)
         self.server.attach_log_capture()
         self.online_srv = Online(port=online_port) if online else None
         self.relay_srv = Relay(port=8443) if online else None
+        self.proxy_srv = self._make_mac_proxy() if is_mac else None
         self.ui = None
         self._avatar_setup_asked = False
         self._avatar_setup_busy = False
@@ -707,6 +727,19 @@ class WindowsBackend:
 
     def assets_dir(self):
         return HERE
+
+    def _make_mac_proxy(self):
+        path = os.path.join(HERE, "macos", "mac_relay.py")
+        if not os.path.isfile(path):
+            return None
+        try:
+            spec = importlib.util.spec_from_file_location("lp_mac_relay", path)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            return mod.ProxyRelay(port=self.proxy_port, server_port=self.port,
+                                  online_port=self.online_port)
+        except Exception:                                             # noqa: BLE001
+            return None
 
     # ── the servers ─────────────────────────────────────────────────────────
     def running(self):
@@ -726,6 +759,15 @@ class WindowsBackend:
                 ui.note("not elevated - port 80 will probably fail; "
                         "use 'Run as admin'")
             self.server.start()
+        if self.proxy_srv is not None and not self.proxy_srv.running:
+            self.proxy_srv.server_port = self.port
+            self.proxy_srv.online_port = (self.online_srv.port if self.online_srv is not None
+                                          else self.online_port)
+            self.proxy_srv._handler = ui.say
+            if self.proxy_srv.start():
+                ui.note("macOS Flash proxy started on 127.0.0.1:%d" % self.proxy_srv.port)
+            else:
+                ui.note("macOS Flash proxy did NOT start: %s" % self.proxy_srv.last_error)
         # the online game does not need the CD-box port: start it either way
         if self.online_srv is not None and not self.online_srv.running:
             if self.online_srv.start():
@@ -760,6 +802,9 @@ class WindowsBackend:
         if self.relay_srv is not None and self.relay_srv.running:
             self.relay_srv.stop()
             self.ui.note("LAN multiplayer relay stopped")
+        if self.proxy_srv is not None and self.proxy_srv.running:
+            self.proxy_srv.stop()
+            self.ui.note("macOS Flash proxy stopped")
         self.ui.refresh()
 
     def test(self):
@@ -774,15 +819,21 @@ class WindowsBackend:
 
     def stats(self):
         rows = []
-        if self.server.hosts_active and self.server.running:
-            rows.append(("hosts", "active"))
-        elif self.server.hosts_active:
-            rows.append(("hosts", "stale"))
+        if self.proxy_srv is not None:
+            rows.append(("proxy", ("on (:%d)" % self.proxy_srv.port)
+                         if self.proxy_srv.running else "stopped"))
+            rows.append(("flash", "ready" if self.browser_exe()[0] else "auto on Play"))
         else:
-            rows.append(("hosts", "off"))
+            if self.server.hosts_active and self.server.running:
+                rows.append(("hosts", "active"))
+            elif self.server.hosts_active:
+                rows.append(("hosts", "stale"))
+            else:
+                rows.append(("hosts", "off"))
         rows.append(("requests", str(self.server.requests)))
         rows.append(("uptime", self.server.uptime()))
-        rows.append(("user", "admin" if is_admin() else "not admin"))
+        if self.proxy_srv is None:
+            rows.append(("user", "admin" if is_admin() else "not admin"))
         if self.online_srv is None:
             rows.append(("online", "not included"))
         elif self.online_srv.running:
@@ -800,6 +851,10 @@ class WindowsBackend:
         return rows
 
     def footer(self):
+        if self.proxy_srv is not None:
+            if read_language() == "zh":
+                return "遊戲網域經本機 Flash 代理轉發 — 無需管理員權限，亦不會修改 /etc/hosts。"
+            return "Game domains route through the local Flash proxy — no admin rights or hosts edits needed."
         if self.server.hosts_active:
             return "The game domains point at this PC while this window is open."
         if self.use_hosts:
@@ -833,6 +888,8 @@ class WindowsBackend:
         # killed from Task Manager by hand.
         if self.relay_srv is not None and self.relay_srv.running:
             self.relay_srv.stop()
+        if self.proxy_srv is not None and self.proxy_srv.running:
+            self.proxy_srv.stop()
         return True
 
     def background(self):
@@ -850,11 +907,16 @@ class WindowsBackend:
         if self.online_srv is not None:
             lines.append("Little Prince Online will start on port %d "
                          "(accounts page /web)" % self.online_srv.port)
-        if not self.use_hosts:
-            lines.append("hosts file left untouched (--no-hosts)")
-        if not is_admin():
-            lines.append("not running as administrator - port 80 and the hosts "
-                         "file need admin rights")
+        if self.proxy_srv is not None:
+            lines.append("macOS Flash proxy on port %d, CD server on port %d "
+                         "(no admin rights or /etc/hosts changes needed)"
+                         % (self.proxy_srv.port, self.port))
+        else:
+            if not self.use_hosts:
+                lines.append("hosts file left untouched (--no-hosts)")
+            if not is_admin():
+                lines.append("not running as administrator - port 80 and the hosts "
+                             "file need admin rights")
         lines.append("starting the server - this window can stay open while you play.")
         path = getattr(self.ui, "log_path", None)
         if path:
@@ -1014,7 +1076,12 @@ class WindowsBackend:
         # its backlog and clamps to the bottom, so the file is the full record).
         path = getattr(self.ui, "log_path", None) or srv.LOG_PATH
         try:
-            os.startfile(path)                          # Windows only
+            if os.name == "nt":
+                os.startfile(path)
+            elif sys.platform == "darwin":
+                subprocess.Popen(["open", path])
+            else:
+                subprocess.Popen(["xdg-open", path])
         except Exception as e:
             self.ui.note("could not open the log file (%s) - it is at %s" % (e, path))
 
@@ -1023,6 +1090,9 @@ class WindowsBackend:
         try:
             if os.name == "nt":
                 os.startfile(path)
+            elif sys.platform == "darwin":
+                cmd = ["open", "-R", path] if os.path.isfile(path) else ["open", path]
+                subprocess.Popen(cmd)
             else:
                 subprocess.Popen(["xdg-open", path])
             self.ui.note("opened %s" % path)
@@ -1191,11 +1261,16 @@ class WindowsBackend:
         return mod
 
     def _load_browser_fetcher(self):
-        """The publisher's browser fetcher, loaded from lpo/fetch_browser.py."""
-        path = os.path.join(HERE, "lpo", "fetch_browser.py")
+        """The Flash browser fetcher: publisher's Electron on Windows, Chromium M87 on macOS."""
+        if sys.platform == "darwin":
+            path = os.path.join(HERE, "macos", "setup_runtime.py")
+            mod_name = "lp_macos_runtime"
+        else:
+            path = os.path.join(HERE, "lpo", "fetch_browser.py")
+            mod_name = "lpo_browser"
         if not os.path.exists(path):
             return None
-        spec = importlib.util.spec_from_file_location("lpo_browser", path)
+        spec = importlib.util.spec_from_file_location(mod_name, path)
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         return mod
@@ -1325,9 +1400,13 @@ class WindowsBackend:
         if mod is None:
             return
         try:
-            mod.patch(Path(os.path.join(HERE, "browser")), log=lambda m: None)
+            if sys.platform == "darwin":
+                online_port = self.online_srv.port if self.online_srv is not None else self.online_port
+                mod.patch(online_port=online_port, cloud_port=self.port, log=lambda m: None)
+            else:
+                mod.patch(Path(os.path.join(HERE, "browser")), log=lambda m: None)
         except Exception as exc:                                          # noqa: BLE001
-            self.ui.note("could not update the publisher's browser (%s)" % exc)
+            self.ui.note("could not update the Flash browser (%s)" % exc)
 
     def auto_get_browser(self):
         """Fetch the publisher's browser without asking, once the game is here.
@@ -1374,22 +1453,28 @@ class WindowsBackend:
         threading.Thread(target=worker, daemon=True).start()
 
     def launch_browser(self, exe, url=None):
-        """Start the publisher's browser, optionally straight at `url`.
-
-        With no argument it opens our portal page; the game passes the real-Flash
-        player's address instead (main.js takes the first http(s) argument).
-        """
+        """Start the Flash browser, optionally straight at `url`."""
+        if sys.platform == "darwin":
+            mod = self._load_browser_fetcher()
+            if mod is not None and hasattr(mod, "launch"):
+                online_port = self.online_srv.port if self.online_srv is not None else self.online_port
+                relay_port = self.proxy_srv.port if self.proxy_srv is not None else self.proxy_port
+                return mod.launch(exe, url=url, relay_port=relay_port,
+                                  online_port=online_port, cloud_port=self.port,
+                                  log=self.ui.note)
         cmd = [str(exe)] + ([str(url)] if url else [])
         try:
             subprocess.Popen(cmd, cwd=str(Path(exe).parent))
             return True
         except Exception as exc:                                     # noqa: BLE001
             try:
-                os.startfile(str(exe))
-                return True
+                if os.name == "nt":
+                    os.startfile(str(exe))
+                    return True
             except Exception:                                        # noqa: BLE001
-                self.ui.note("could not start the browser (%s)" % exc)
-                return False
+                pass
+            self.ui.note("could not start the browser (%s)" % exc)
+            return False
 
     def download_browser_dialog(self, mod, ask=True):
         """Download and patch the publisher's browser, with a progress window.
@@ -1811,8 +1896,8 @@ def selftest(port=8080, use_hosts=False):
 
 
 def main():
-    port = 80
-    use_hosts = True
+    port = 8081 if sys.platform == "darwin" else 80
+    use_hosts = sys.platform != "darwin"
     online_port = 8080
     online = True
     no_elevate = False

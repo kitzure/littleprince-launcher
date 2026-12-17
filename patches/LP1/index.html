@@ -28,7 +28,13 @@
   // The publisher's browser is Electron with Pepper Flash inside it.  This pack is
   // Flash-only on purpose: the game does not run correctly in the install-free player,
   // so a browser without Flash is sent to the publisher's own browser instead.
-  const hasFlash = /Electron/.test(navigator.userAgent);
+  const hasFlash = /Electron/.test(navigator.userAgent) || (function () {
+    var p = navigator.plugins || [];
+    for (var i = 0; i < p.length; i++) {
+      if (/shockwave flash/i.test(p[i].name)) return true;
+    }
+    return false;
+  })();
   const BROWSER_ZIP =
     "http://www.little-prince.com.hk/littleprince/Download/LittlePrinceBrowserHome.zip";
 

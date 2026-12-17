@@ -24,7 +24,13 @@
   // needs real Flash with wmode=direct - the publisher's own browser.  The SWF is
   // served by the local server with its addresses pointed back at it.
   var ENTRY = "CanvasToy.swf";
-  var hasFlash = /Electron/.test(navigator.userAgent);
+  var hasFlash = /Electron/.test(navigator.userAgent) || (function () {
+    var p = navigator.plugins || [];
+    for (var i = 0; i < p.length; i++) {
+      if (/shockwave flash/i.test(p[i].name)) { return true; }
+    }
+    return false;
+  })();
   var BROWSER_ZIP =
     "http://www.little-prince.com.hk/littleprince/Download/LittlePrinceBrowserHome.zip";
   var box = document.getElementById("box");

@@ -25,26 +25,34 @@ a launcher for a game created in 2006 which supports as below:
 
 ## The launcher window
 
+### Windows
 Unzip and run **Little Prince Launcher.exe**, and answer Yes at Windows'
 administrator prompt. Python comes bundled - nothing else to install. Pick a
 game and press Play once: the launcher downloads the game and the publisher's
 game browser if they are missing, then opens the game.
 
-The release keeps its top level short - the exe, `WebView2Loader.dll` (which
-the exe needs beside it), this README and the guide. Everything else, including
-the games it downloads, lives in `app\`.
+### macOS
+Unzip and open **Little Prince Launcher.app** (or double-click
+**LittlePrinceLauncher.command**). If macOS warns about an unidentified
+developer on first launch, right-click the app and choose **Open**. No
+administrator rights or `/etc/hosts` changes are needed: on macOS the launcher
+routes the publisher's domains through a local HTTP proxy (`127.0.0.1:8900`)
+and runs the Flash games in Chromium M87 + Pepper Flash 32.0.0.465 (under
+Rosetta 2 on Apple Silicon).
 
 How it fits together:
 
-- `launcher-app/` - the exe (Tauri, Rust). It asks for admin rights, starts the
-  bundled Python, shows the window and stops the servers when it closes.
-- `launcher_web.py` - everything behind the window: the same servers, hosts
-  redirect and downloads the old Tk window (`Start_Server_GUI.pyw`) ran.
+- `launcher-app/` - the native window (Tauri, Rust) for Windows (`.exe`) and
+  macOS (`.app`). Starts the bundled Python, shows the window and stops the
+  servers cleanly when it closes.
+- `launcher_web.py` - everything behind the window: the local AMF/HTTP servers,
+  Windows hosts redirect / macOS Flash proxy and game downloads.
+- `macos/` - the macOS Flash runtime helper (`setup_runtime.py`), local HTTP
+  proxy (`mac_relay.py`) and bundled `PepperFlashPlayer.plugin`.
 - `launcher/ui/` - the screens: plain HTML/CSS/JS, served by `launcher_web.py`.
   Edit them and reopen the launcher - no rebuild needed.
-- `tools/build_launcher.py` - builds the release zip: the exe, the embeddable
-  Python from python.org with Pillow, and the package. Needs Rust; with Rust's
-  GNU toolchain also a MinGW-w64 `bin` folder (for `dlltool`).
+- `tools/build_launcher.py` - builds the release zip for Windows or macOS,
+  including a self-contained Python runtime + Pillow.
 
 ## Disclaimer
 

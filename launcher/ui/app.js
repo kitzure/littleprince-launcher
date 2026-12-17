@@ -324,13 +324,16 @@
       if (gamesChanged || langChanged) { drawGames(); drawBanner(); }
       $("dot").classList.toggle("ok", !!st.online);
       $("serverText").textContent = st.online ? t("on") : t("off");
-      var LBL = S.lang === "zh" ? { hosts: "hosts 重新導向", requests: "請求", uptime: "運行時間",
+      var LBL = S.lang === "zh" ? { hosts: "hosts 重新導向", proxy: "Flash 代理", flash: "Flash 環境",
+                                    requests: "請求", uptime: "運行時間",
                                     user: "權限", online: "Online 伺服器", multiplayer: "多人連線" } : {};
       $("stats").innerHTML = (st.stats || []).map(function (r) {
         return "<dt>" + esc(LBL[r[0]] || r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>"; }).join("");
       $("footer").textContent = st.footer || "";
       $("marquee").textContent = st.marquee || "";
-      $("note").textContent = st.admin ? "" : t("admin_no");
+      var revertBtn = document.querySelector('[data-server="revert"]');
+      if (revertBtn) { revertBtn.classList.toggle("hide", st.platform === "darwin"); }
+      $("note").textContent = (st.needs_admin !== false && !st.admin) ? t("admin_no") : "";
       if (st.log && st.log.length) {
         var pre = $("log"), atEnd = pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 30;
         pre.textContent += st.log.map(function (l) { return l.t; }).join("\n") + "\n";

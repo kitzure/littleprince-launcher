@@ -53,5 +53,10 @@ lpo/reunion_players.json
 /tools/.build/
 /runtime/
 /Little Prince Launcher.exe
+/Little Prince Launcher.app/
 /launcher-app/gen/
 /WebView2Loader.dll
+/macos/runtime/Chromium.app/
+/macos/runtime/chrome-mac/
+/macos/runtime/profile/
+/macos/runtime/*.zip*

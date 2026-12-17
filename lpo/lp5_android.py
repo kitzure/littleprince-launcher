@@ -22,9 +22,12 @@ import hashlib
 import html
 import json
 import os
+import platform
 import re
 import shutil
+import stat
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -43,10 +46,19 @@ except Exception:                                                     # noqa: BL
 HERE = Path(__file__).resolve().parent
 ROOT = lp5.ROOT
 DOWNLOADS = ROOT / "downloads"
-SDK = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "Android" / "Sdk"
-ANDROID = SDK / "cmdline-tools" / "latest" / "bin" / "android.exe"
-ADB = SDK / "platform-tools" / "adb.exe"
-EMULATOR = SDK / "emulator" / "emulator.exe"
+_IS_WIN = os.name == "nt"
+_IS_MAC = sys.platform == "darwin"
+_EXE = ".exe" if _IS_WIN else ""
+if _IS_MAC:
+    SDK = Path(os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")
+               or (Path.home() / "Library" / "Android" / "sdk"))
+elif _IS_WIN:
+    SDK = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "Android" / "Sdk"
+else:
+    SDK = Path(os.environ.get("ANDROID_HOME") or (Path.home() / "Android" / "Sdk"))
+ANDROID = SDK / "cmdline-tools" / "latest" / "bin" / ("android" + _EXE)
+ADB = SDK / "platform-tools" / ("adb" + _EXE)
+EMULATOR = SDK / "emulator" / ("emulator" + _EXE)
 SYSIMG = SDK / "system-images" / "android-28" / "default" / "x86"
 AVD_HOME = Path(os.environ.get("ANDROID_AVD_HOME") or (Path.home() / ".android" / "avd"))
 AVD = "littleprince_reunion"
@@ -243,13 +255,20 @@ def _download(url, target, label, lo, hi, sha1=None, timeout=120, tally=None):
 def _cmdline_tools(lo, hi):
     repo = _get(REPO_XML).decode("utf-8")
     block = _pkg_block(repo, "cmdline-tools;latest")
+    want_os = "macosx" if _IS_MAC else ("windows" if _IS_WIN else "linux")
+    want_arch = "aarch64" if (_IS_MAC and platform.machine() == "arm64") else "x64"
+    url, sha1 = None, None
     for arc in re.findall(r"<archive>(.*?)</archive>", block, re.S):
-        if "<host-os>windows</host-os>" in arc:
-            url = re.search(r"<url>([^<]+)</url>", arc).group(1)
-            sha1 = re.search(r"<checksum[^>]*>(\w+)</checksum>", arc).group(1)
-            break
-    else:
-        raise IOError("no Windows command-line tools in Google's index")
+        if ("<host-os>%s</host-os>" % want_os) not in arc:
+            continue
+        arch_m = re.search(r"<host-arch>([^<]+)</host-arch>", arc)
+        if arch_m and arch_m.group(1) != want_arch:
+            continue
+        url = re.search(r"<url>([^<]+)</url>", arc).group(1)
+        sha1 = re.search(r"<checksum[^>]*>(\w+)</checksum>", arc).group(1)
+        break
+    if not url:
+        raise IOError("no %s command-line tools in Google's index" % want_os)
     zpath = Path(tempfile.gettempdir()) / url
     _download(REPO + url, zpath, "Android command-line tools", lo, hi, sha1=sha1)
     _phase("Unpacking the command-line tools", hi)
@@ -262,6 +281,10 @@ def _cmdline_tools(lo, hi):
     if dest.exists():
         shutil.rmtree(dest)
     shutil.move(str(inner if inner.is_dir() else tmp), str(dest))
+    if not _IS_WIN:
+        for p in (dest / "bin").glob("*"):
+            if p.is_file():
+                p.chmod(p.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
     shutil.rmtree(tmp, ignore_errors=True)
     zpath.unlink(missing_ok=True)
 
@@ -294,12 +317,14 @@ def _write_avd():
     """The emulator's device: a 1280x800 landscape tablet on Android 9 x86."""
     d = avd_dir()
     d.mkdir(parents=True, exist_ok=True)
+    sep = "\\" if _IS_WIN else "/"
     (AVD_HOME / (AVD + ".ini")).write_text(
-        "avd.ini.encoding=UTF-8\npath=%s\npath.rel=avd\\%s.avd\ntarget=android-28\n"
-        % (d, AVD), encoding="utf-8")
+        "avd.ini.encoding=UTF-8\npath=%s\npath.rel=avd%s%s.avd\ntarget=android-28\n"
+        % (d, sep, AVD), encoding="utf-8")
+    sysdir = ("system-images%sandroid-28%sdefault%sx86%s" % (sep, sep, sep, sep))
     cfg = {"AvdId": AVD, "avd.ini.displayname": "Little Prince - Starwish Reunion",
            "abi.type": "x86", "hw.cpu.arch": "x86", "hw.cpu.ncore": "4",
-           "image.sysdir.1": "system-images\\android-28\\default\\x86\\",
+           "image.sysdir.1": sysdir,
            "tag.id": "default", "tag.display": "Default Android System Image",
            "target": "android-28", "PlayStore.enabled": "no",
            "hw.device.manufacturer": "Google", "hw.device.name": "pixel_c",
@@ -346,6 +371,12 @@ def _game_files(lo, hi):
 
 def setup(port=None):
     """Fetch and build everything that is missing.  Runs on its own thread."""
+    if _IS_MAC and platform.machine() == "arm64":
+        raise RuntimeError(
+            "星夜重圓 is a 32-bit (2016 Unity) Android app; Apple Silicon's Android "
+            "Emulator is 64-bit only and cannot run 32-bit APKs. Use an Intel Mac, "
+            "Windows PC, or the patched Android APK on an Android phone."
+        )
     port = int(port or _HOOKS["port"])
     if not CONSENT.is_file():
         raise PermissionError("the Android SDK licences have not been accepted")
